@@ -64,6 +64,9 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--card);bo
 .it button{border-color:var(--line);color:var(--mut)}
 .home{display:flex;flex-wrap:wrap;gap:6px}
 .clear{margin-top:40px;color:var(--bad)}
+.weekbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}.weekbar button{width:40px;padding:0;flex:none}.weekbar button:disabled{opacity:.4;cursor:default}.weekbar b{display:block}
+.day.today{border-color:var(--acc);border-width:2px}.day.past>h3,.day.past .slot{opacity:.6}
+.batch button{min-height:32px;padding:2px 12px;margin-left:8px}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(520px,94vw);max-height:86vh;padding:20px}
 dialog::backdrop{background:#0008}
 dialog h2{font-size:1.25rem}
@@ -82,7 +85,7 @@ nav{position:fixed;z-index:5;top:auto;bottom:0;left:0;right:0;height:auto;flex-d
 nav h1{display:none}nav button{flex:1;flex-direction:column;gap:2px;align-items:center;font-size:.75rem;position:relative;min-height:52px;padding:4px}
 nav em{position:absolute;top:2px;left:calc(50% + 8px)}
 main,.full aside{padding:16px}
-.week{grid-template-columns:minmax(0,1fr)}.slot button{min-height:48px}
+.week{grid-template-columns:minmax(0,1fr)}.day.past{order:1}.slot button{min-height:48px}
 .grid{grid-template-columns:minmax(0,1fr)}
 .find{position:static;padding-top:0}
 .chips{flex-wrap:nowrap;overflow-x:auto;padding:3px;scrollbar-width:none}.chips button{flex:none}.chips select{margin:0;flex:none}
@@ -95,7 +98,7 @@ main,.full aside{padding:16px}
 <button data-view="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Shopping<em id="count"></em></button>
 </nav>
 <main>
-<div id="b"><h2>Meals</h2>
+<div id="b"><h2>Meals</h2><div id="wm"></div>
 <div class="find"><input type="search" id="s" placeholder="Search meals or ingredients" aria-label="Search meals or ingredients">
 <div class="chips" id="types" role="group" aria-label="Meal type"></div>
 <div class="chips" id="kinds" role="group" aria-label="Main ingredient"></div></div>
@@ -296,8 +299,25 @@ const part=(k,q)=>PK[k]&&I[k].u?' ('+(PK[k][0]==q?'1':'1/'+Math.round(PK[k][0]/q
 const buy=(k,t)=>{if(!PK[k])return'';const m=Math.ceil(t/PK[k][0]-1e-9),l=Math.round((m*PK[k][0]-t)*10)/10;return`<small>Buy ${m} × ${size(k)}${l?', '+l+(I[k].u?' '+I[k].u:'')+' spare':''}</small>`};
 const $=id=>document.getElementById(id);
 let sel={},got={},have={},plan={},view='meals',tab='All',kind='All',sort='',shown=48,slot='';
-try{const v=JSON.parse(localStorage.getItem('meals'))||{};sel=v.sel||{};got=v.got||{};have=v.have||{};plan=v.plan||{}}catch(e){}
-const save=()=>{try{localStorage.setItem('meals',JSON.stringify({sel,got,have,plan}))}catch(e){}};
+// one saved entry per week, keyed by the date of its Monday
+const iso=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+const addDays=(w,n)=>{const t=new Date(w+'T12:00');t.setDate(t.getDate()+n);return iso(t)};
+const short=w=>new Date(w+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const today=iso(new Date()),thisWeek=addDays(today,-((new Date().getDay()+6)%7));
+let weeks={},cur=thisWeek,done=false,saved='';
+const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};got=o.got||{};have=o.have||{};plan=o.plan||{};done=!!o.done};
+const save=()=>{const o={sel,got,have,plan,done};if([sel,got,have,plan].some(x=>Object.keys(x).length))weeks[cur]=o;else delete weeks[cur];try{localStorage.setItem('meals',JSON.stringify({weeks}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('meals'))||{};
+ if(v.weeks)weeks=v.weeks;
+ else if(v.sel||v.plan){weeks[thisWeek]={sel:v.sel||{},got:v.got||{},have:v.have||{},plan:v.plan||{}};localStorage.setItem('meals',JSON.stringify({weeks}))}
+}catch(e){}
+// open on the first week whose shop is not done yet
+while(weeks[cur]?.done)cur=addDays(cur,7);
+load(cur);
+const title=w=>w==thisWeek?'This week':w==addDays(thisWeek,7)?'Next week':'Week of '+short(w);
+const weekbar=()=>`<div class="weekbar"><button data-week="-7" aria-label="Previous week"${cur>thisWeek||Object.keys(weeks).some(w=>w<cur)?'':' disabled'}>‹</button><span><b>${title(cur)}</b> ${short(cur)} to ${short(addDays(cur,6))}${done?' · shop done':''}</span><button data-week="7" aria-label="Next week">›</button></div>`;
+// adding to a week that was already shopped means there is something left to buy
+const bump=i=>{if(done){done=false;R[i].ing.forEach(([k])=>delete got[k])}};
 const amt=(k,q)=>I[k].a=='S'?'':q+(I[k].u?' '+I[k].u:'');
 const G=[['Chicken',['chb','cht']],['Beef',['bm','stk','stw','cbf']],['Turkey',['tky']],['Pork',['prk','ham','bac','pmn','pfl','gam']],['Fish',['slm','cod','prw','tun','trt','bas','tns','sfm']],['Other',['pbr','lmb']],['Veggie']];
 const group=r=>(G.find(([g,k])=>k&&r.ing.some(x=>k.includes(x[0])))||['Veggie'])[0];
@@ -321,7 +341,9 @@ function list(){
  const aisles=Object.keys(A).map(a=>{const ks=Object.keys(tot).filter(k=>I[k].a==a&&!have[k]);return ks.length?`<section><h3>${A[a]}</h3>`+ks.map(k=>`<div class="it"><label><input type="checkbox" data-got="${k}" ${got[k]?'checked':''}><span>${I[k].n}${buy(k,tot[k])}</span><b>${amt(k,Math.round(tot[k]*100)/100)}</b></label><button data-have="${k}" aria-label="I already have ${I[k].n}" title="I already have this">×</button></div>`).join('')+'</section>':''}).join('');
  const home=Object.keys(tot).filter(k=>have[k]);
  const picked=ids.map(i=>`<div class="sel"><span>${R[i].n}</span><button data-less="${i}" aria-label="One less ${R[i].n}">−</button>${sel[i]}<button data-add="${i}" aria-label="One more ${R[i].n}">+</button></div>`).join('');
- $('list').innerHTML='<h2>Shopping list</h2>'+(n?`<div class="aisles">${aisles}</div>`+(home.length?'<h3>Already at home (tap to put back)</h3><div class="home">'+home.map(k=>`<button data-have="${k}">${I[k].n}</button>`).join('')+'</div>':'')+`<h3>Meals in this list (${n})</h3>${picked}<button class="clear" data-clear>Clear list and week plan</button>`:'<p>Add a meal and its ingredients appear here.</p>');
+ const shop=done?'<div class="batch">Shop done. This week is saved. <button data-undo>Undo</button></div>':'<p><button class="primary" data-done>Shop done, plan next week</button></p>';
+ $('list').innerHTML='<h2>Shopping list</h2>'+weekbar()+(n?`${done?shop:''}<div class="aisles">${aisles}</div>`+(home.length?'<h3>Already at home (tap to put back)</h3><div class="home">'+home.map(k=>`<button data-have="${k}">${I[k].n}</button>`).join('')+'</div>':'')+(done?'':shop)+`<h3>Meals in this list (${n})</h3>${picked}<button class="clear" data-clear>Clear this week</button>`:'<p>Add a meal and its ingredients appear here.</p>');
+ $('wm').innerHTML=weekbar();
  $('count').textContent=n||'';
 }
 const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],S=['Breakfast','Lunch','Dinner','Snack','Snack'];
@@ -337,7 +359,7 @@ function week(){
   const note=!r?'':!x?'Make on the day':r.n=='Peanut banana oats'?`Must soak ${day(a-1)} night`:`Can prep ${x[0]>1?day(a-x[0])+' or ':''}${day(a-1)}: ${x[1]}`;
   return`<div class="slot"><span>${s}</span><button class="${r?'':'empty'}" data-slot="${key}" aria-label="${D[a]} ${s}: ${r?r.n:'empty'}">${r?r.n:'+ Add'}</button>${note?`<small>${note}</small>`:''}</div>`};
  const sum=a=>{let c=0,p=0;S.forEach((s,j)=>{const v=plan[a+'-'+j];if(v!=null){c+=R[v].c;p+=R[v].p}});return`<div class="total">${c} kcal<small>${p} g protein</small></div>`};
- $('w').innerHTML='<h2>Week plan</h2><p>Tap a box to choose. Lunches are made on the day. Keep cooked food in the fridge for 2 days at most (rice 24 hours), or freeze it.</p>'+(early.length?`<p class="batch"><b>Sunday before:</b> ${early.join(', ')}</p>`:'')+'<div class="week">'+D.map((d,a)=>`<section class="day"><h3>${d}</h3>${prep[a].length?`<div class="batch">${prep[a].join('<br>')}</div>`:''}${S.map((s,j)=>cell(a,j)).join('')}${sum(a)}</section>`).join('')+'</div>';
+ $('w').innerHTML='<h2>Week plan</h2>'+weekbar()+(saved?`<p class="batch" role="status">${saved}</p>`:'')+'<p>Tap a box to choose. Lunches are made on the day. Keep cooked food in the fridge for 2 days at most (rice 24 hours), or freeze it.</p>'+(early.length?`<p class="batch"><b>Sunday before:</b> ${early.join(', ')}</p>`:'')+'<div class="week">'+D.map((d,a)=>{const date=addDays(cur,a);return`<section class="day${date==today?' today':date<today?' past':''}"><h3>${d} ${+date.slice(8)}${date==today?' · Today':''}</h3>${prep[a].length?`<div class="batch">${prep[a].join('<br>')}</div>`:''}${S.map((s,j)=>cell(a,j)).join('')}${sum(a)}</section>`}).join('')+'</div>';
 }
 function options(){
  const s=$('ps').value.trim().toLowerCase(),t=S[slot.split('-')[1]];
@@ -363,14 +385,19 @@ document.addEventListener('click',e=>{
  if(b.id=='more'){shown+=48;return meals()}
  if(d.open)return recipe(d.open);
  if(d.slot){slot=d.slot;const[a,j]=slot.split('-');$('pt').textContent=`${D[a]} ${S[j].toLowerCase()}`;$('ps').value='';options();return $('pick').showModal()}
- if('clear'in d&&!confirm('Clear the shopping list and the week plan?'))return;
+ if('clear'in d&&!confirm(`Clear the shopping list and plan for ${short(cur)} to ${short(addDays(cur,6))}?`))return;
+ saved='';
  if(d.view){view=d.view;scrollTo(0,0)}
+ if(d.week){save();load(addDays(cur,+d.week))}
+ if('done'in d){done=true;Object.keys(sel).forEach(i=>R[i].ing.forEach(([k])=>got[k]=true));save();saved=`Week of ${short(cur)} saved. Now planning the next one.`;load(addDays(cur,7));view='plan';scrollTo(0,0)}
+ if('undo'in d)done=false;
+ if(d.add||d.choose)bump(d.add||d.choose);
  if(d.tab){tab=d.tab;shown=48}
  if(d.kind){kind=d.kind;shown=48}
  if(d.have)have[d.have]?delete have[d.have]:have[d.have]=1;
  if(d.add)sel[d.add]=(sel[d.add]||0)+1;
  if(d.less){if(!--sel[d.less])delete sel[d.less];let x=used(d.less);for(const k in plan)if(plan[k]==d.less&&x>(sel[d.less]||0)){delete plan[k];x--}}
- if('clear'in d){sel={};got={};have={};plan={}}
+ if('clear'in d){sel={};got={};have={};plan={};done=false}
  if(d.choose){plan[slot]=d.choose;const u=used(d.choose);if(u>(sel[d.choose]||0))sel[d.choose]=u}
  if('empty'in d)delete plan[slot];
  const shut=d.choose||'empty'in d||'shut'in d;
