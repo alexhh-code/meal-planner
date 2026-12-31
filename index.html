@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Meal picker</title>
+<meta name="claude:search" content="A recipe browser, weekly meal planner and shopping list. Pick breakfasts, lunches, dinners and snacks, slot them into days, and tick off or remove ingredients while shopping.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ec;--ink:#17261c;--mut:#57685c;--line:#c5d0c4;--card:#fff;--acc:#b8321f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--ink:#e6eee6;--mut:#9db0a2;--line:#334237;--card:#1b261f;--acc:#ff7a63}}
+:root[data-theme="dark"]{--bg:#121a15;--ink:#e6eee6;--mut:#9db0a2;--line:#334237;--card:#1b261f;--acc:#ff7a63}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:16px 16px 90px;display:grid;gap:24px}
+@media(min-width:800px){main{grid-template-columns:1fr 340px}aside{position:sticky;top:16px;align-self:start;max-height:92vh;overflow:auto}}
+h1{font-size:2.2rem;margin:0}h2{font-size:1.2rem;margin:0 0 8px}h3{font-size:.95rem;margin:14px 0 4px}p{margin:6px 0;color:var(--mut)}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px}
+button{cursor:pointer}input[type=search]{width:100%;margin:8px 0}
+.on,.add{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.row .n{flex:1;border:0;background:none;text-align:left;padding:0;font-weight:700}
+.row small{display:block;font-weight:400;color:var(--mut)}
+aside{background:var(--card);border-top:4px dashed var(--acc);border-bottom:4px dashed var(--acc);padding:16px}
+label{display:flex;gap:8px;padding:3px 0}label b{margin-left:auto;white-space:nowrap}
+:checked~span,:checked~b{text-decoration:line-through;opacity:.5}
+.q button{padding:0 9px}
+.it{display:flex;gap:8px;align-items:center}.it label{flex:1}.it button{padding:0 9px}select{flex:1;min-width:0}.day span{width:76px;flex:none}
+section{min-width:0}main.wide{grid-template-columns:minmax(0,1fr)}main.wide aside{position:static;max-height:none}
+.cal{overflow-x:auto}.g{display:grid;grid-template-columns:76px repeat(7,minmax(112px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);min-width:866px}.g>*{background:var(--card);padding:6px;font-size:.85rem}.g>b:nth-child(8n+1){position:sticky;left:0;z-index:1}.c label{position:relative;display:block;min-height:40px;font-weight:700}.c select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.c small{display:block;color:var(--mut)}.c:focus-within{outline:2px solid var(--acc);outline-offset:-2px}
+summary{cursor:pointer;font-weight:700;font-size:1.15rem;padding:10px 0;border-bottom:2px solid var(--ink)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(480px,92vw)}
+#jump{position:fixed;right:16px;bottom:0;margin-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--bg)}
+@media(min-width:800px){#jump{display:none}}
+</style></head><body>
+<main><section>
+<h1>Meal picker</h1>
+<p>Breakfasts are about 400 kcal, lunches 800 and dinners 1,000, so one of each stays under 2,300. Portions are set as fractions of a pack; * marks a pack size I have assumed. Items with a brand name come from Lidl listings; for the rest, pick Lidl’s own label. Ranges vary by store. Figures are per portion and estimated.</p>
+<p id="v"></p>
+<div id="b"><input type="search" id="s" placeholder="Search meals or ingredients" aria-label="Search meals or ingredients">
+<div id="f"></div><div id="m"></div></div><div id="w" hidden></div>
+</section>
+<aside id="list"></aside></main>
+<button id="jump"></button>
+<dialog id="d"></dialog>
+<script>
+// key: name, unit, kcal and protein (per 100 g/ml, or per item), aisle
+const I={};
+`chb,Birchwood chicken breast fillets,g,106,24,M;cht,Skinless chicken thighs,g,120,20,M;tky,Birchwood lean turkey mince,g,115,23,M;bm,Birchwood 5% beef steak mince,g,124,21,M;stk,Birchwood rump steak,g,140,22,M;prk,Birchwood pork loin steaks,g,135,22,M;slm,Lighthouse Bay salmon fillets (2 or 4 pack),g,208,20,M;cod,Lighthouse Bay MSC cod fillets,g,80,18,M;prw,Cooked prawns,g,80,18,M;ham,Dulano roast ham,g,110,19,M;bac,Bacon medallions,g,115,22,M;tun,Nixe tinned tuna (drained),g,110,25,C;
+egg,Woodcote free range eggs,,70,6.5,F;yog,Milbona fat free natural Greek yogurt,g,55,10,F;sky,Milbona high protein skyr (natural),g,63,11,F;cot,Cottage cheese,g,80,10,F;mlk,Dairy Manor semi-skimmed milk,ml,47,3.5,F;chd,Valley Spire mature cheddar,g,410,25,F;moz,Light mozzarella,g,180,19,F;fet,Feta,g,265,16,F;hum,Hummus,g,300,7,F;pes,Italiamo pesto alla Genovese (190g),g,400,5,C;gno,Gnocchi,g,170,4,F;
+oat,Crownfield porridge oats,g,375,11,C;ric,Golden Sun long grain rice (dry),g,350,7,C;pst,Baresa wholewheat pasta (dry),g,355,12,C;ndl,Vitasia noodles (dry),g,350,12,C;cou,Couscous (dry),g,360,12,C;len,Red lentils (dry),g,340,24,C;kid,Freshona red kidney beans (drained),g,100,7,C;chk,Freshona chickpeas (drained),g,120,7,C;bkb,Baked beans,g,80,5,C;psa,Baresa Italian passata,g,30,1.4,C;tom,Baresa chopped tomatoes,g,22,1,C;coc,Light coconut milk,ml,75,1,C;cur,Curry paste,g,200,3,C;soy,Soy sauce,ml,60,8,C;sls,Salsa,g,35,1,C;may,Kania light mayonnaise,g,270,1,C;oil,Olive oil,ml,825,0,C;pb,Peanut butter,g,600,26,C;hon,Honey,g,320,0,C;
+brd,Rowan Hill thick wholemeal loaf (slices),,95,4,B;wrp,Tortilla wraps,,180,5,B;bun,Rowan Hill wholemeal rolls,,150,5,B;bgl,Bagels,,240,9,B;pit,Wholemeal pittas,,150,6,B;
+pot,Potatoes,g,77,2,V;swp,Sweet potatoes,g,86,1.6,V;brc,Broccoli,g,35,3,V;spi,Spinach,g,25,3,V;mus,Mushrooms,g,20,2.5,V;sld,Salad leaves,g,20,1.5,V;tmt,Tomatoes,g,20,1,V;cuc,Cucumber,g,15,.6,V;pep,Peppers,,35,1,V;oni,Onions,,40,1,V;ban,Bananas,,100,1,V;avo,Avocados,,220,3,V;lem,Lemons,,10,0,V;gar,Garlic cloves,,4,0,V;
+veg,Frozen mixed veg,g,55,3,Z;sfv,Stir-fry veg,g,40,2,V;ber,Frozen berries,g,40,1,Z;
+chi,Chilli powder,,0,0,S;faj,Kania fajita seasoning,,0,0,S;pap,Paprika,,0,0,S;hrb,Mixed herbs,,0,0,S;stc,Stock cube,,0,0,S;grv,Gravy granules,,0,0,S;
+swc,Tinned sweetcorn (drained),g,80,2.5,C;bbq,BBQ sauce,g,150,1,C;cre,Light soft cheese,g,150,8,F;app,Apples,,80,0.5,V;alm,Almonds,g,600,21,C;pbr,Lidl High Protein Bar (45g),,172,23,C;sus,Vitasia sushi rice (dry),g,350,6.5,C`.split(';').forEach(x=>{const[k,n,u,c,p,a]=x.trim().split(',');I[k]={n,u,c:+c,p:+p,a}});
+// name | meal | ingredients | method
+const R=`Berry protein porridge|Breakfast|oat 40,mlk 142,sky 175,ber 50,hon 17|Simmer oats and milk for 4 minutes. Top with skyr, berries and honey.
+Peanut banana oats|Breakfast|oat 25,mlk 142,yog 100,ban 1,pb 17|Soak oats, milk and yoghurt overnight. Add banana and peanut butter.
+Eggs on toast|Breakfast|egg 2,brd 2,cot 75|Scramble eggs and stir in cottage cheese. Serve on toast.
+Bacon and egg bagel|Breakfast|bgl 1,bac 75,egg 1,spi 50|Grill bacon, fry eggs in a non-stick pan and fill the toasted bagel.
+Ham and cheese omelette|Breakfast|egg 2,ham 62.5,chd 20,mus 100,brd 1|Fry mushrooms, pour in beaten eggs, add ham and cheese and fold. Serve with toast.
+Yoghurt berry bowl|Breakfast|yog 100,ber 100,oat 40,hon 17,pb 17|Layer everything in a bowl.
+Big breakfast|Breakfast|bac 75,egg 1,bkb 100,brd 1,mus 100,tmt 125|Grill bacon and tomatoes, fry eggs and mushrooms, warm beans, toast bread.
+Breakfast burrito|Breakfast|wrp 1,egg 1,bac 75,sls 50|Fry bacon, scramble in the egg and roll up with salsa.
+Protein pancakes|Breakfast|oat 40,egg 1,cot 75,ban 1,ber 50|Blend oats, eggs, cottage cheese and banana. Fry small pancakes 2 minutes a side. Top with berries.
+Chicken rice box|Lunch|chb 162.5,ric 125,veg 200,oil 10,pap 1|Season and roast chicken at 200°C for 20–25 minutes. Boil rice and veg.
+Turkey chilli|Lunch|tky 125,ric 100,kid 120,psa 250,oni 1,pep 1,chi 1,oil 5|Brown mince with onion and pepper. Add chilli, passata and beans, simmer 20 minutes. Serve on rice.
+Tuna pasta salad|Lunch|tun 102,pst 125,may 50,veg 125,cuc 100|Cook pasta and veg, cool, then mix with tuna, mayo and cucumber.
+Chicken Caesar-style wrap|Lunch|wrp 2,chb 162.5,may 50,chd 25,sld 100|Fry sliced chicken and wrap with the rest.
+Chicken hummus pittas|Lunch|chb 162.5,pit 2,hum 100,sld 50,tmt 125,pap 1|Fry chicken with paprika. Stuff pittas with everything.
+Prawn noodle salad|Lunch|prw 200,ndl 125,sfv 160,soy 30,pb 17,lem 1|Cook noodles and veg. Toss with prawns, soy, peanut butter and lemon.
+Lentil and chicken soup|Lunch|chb 162.5,len 100,tom 200,oni 1,spi 125,stc 1,brd 2|Simmer everything except bread and spinach in 500 ml water for 20 minutes. Shred chicken, add spinach.
+Tuna jacket potato|Lunch|pot 500,tun 102,may 50,bkb 200,sld 50|Microwave potato 10 minutes, crisp in the oven. Fill with tuna mayo and beans.
+Chicken couscous bowl|Lunch|chb 162.5,cou 100,chk 120,cuc 100,tmt 125,fet 25,lem 1|Soak couscous in boiling water. Fry chicken. Mix everything.
+Egg fried rice with prawns|Lunch|ric 100,prw 200,egg 2,veg 125,soy 15,oil 10|Boil and cool rice. Fry veg, egg, rice and prawns, finish with soy.
+Ham salad bagel and skyr|Lunch|bgl 1,ham 125,chd 25,sld 100,tmt 125,sky 350,ber 125|Fill the bagel. Have skyr and berries after.
+Beef burrito bowl|Lunch|bm 250,ric 100,kid 60,sls 75,sld 50,yog 100,faj 1|Brown mince with seasoning. Serve over rice with the toppings.
+Turkey meatball subs|Lunch|tky 250,bun 2,psa 250,moz 62.5,hrb 1,gar 1|Roll mince with herbs and garlic, bake 18 minutes. Simmer in passata, fill buns, add mozzarella.
+Spaghetti bolognese|Dinner|bm 250,pst 125,psa 250,oni 1,mus 200,hrb 1,gar 1,oil 5|Brown mince, onion and mushrooms. Add passata, garlic and herbs, simmer 20 minutes. Serve with pasta.
+Salmon, potatoes and greens|Dinner|slm 240,pot 400,brc 350,oil 10,lem 1|Roast potatoes 40 minutes, adding salmon for the last 15. Steam broccoli.
+Chicken fajitas|Dinner|chb 325,wrp 2,pep 2,oni 1,yog 100,chd 25,faj 1,oil 5|Fry chicken, peppers and onion with seasoning. Serve in wraps.
+Beef burger and wedges|Dinner|bm 250,bun 1,chd 25,pot 400,sld 100,oil 10,pap 1|Bake wedges 40 minutes. Shape burger and fry 5 minutes a side.
+Chicken thigh roast|Dinner|cht 300,pot 500,veg 200,oil 20,grv 1,hrb 1|Roast chicken and potatoes at 200°C for 40 minutes. Add veg and gravy.
+Chicken curry|Dinner|chb 325,ric 100,cur 50,coc 100,tom 200,oni 1,spi 125|Fry onion and paste, add chicken, tomatoes and coconut milk, simmer 20 minutes. Stir in spinach.
+Chickpea and prawn curry|Dinner|prw 200,chk 120,ric 100,cur 50,coc 200,tom 400,spi 125|Simmer paste, tomatoes, coconut milk and chickpeas 10 minutes. Add prawns and spinach.
+Steak and chips|Dinner|stk 225,pot 500,mus 200,tmt 125,oil 20|Bake chips 40 minutes. Sear steak 3 minutes a side, then fry the veg.
+Cod and homemade chips|Dinner|cod 250,pot 500,veg 200,oil 20,may 50,lem 1|Bake chips 40 minutes, cod for the last 15. Serve with lemon mayo.
+Pork, sweet potato mash and broccoli|Dinner|prk 250,swp 500,brc 350,oil 10,grv 1|Boil and mash sweet potato. Fry pork 4 minutes a side. Steam broccoli.
+Chicken pesto pasta|Dinner|chb 325,pst 125,pes 38,spi 125,tmt 125|Fry chicken, cook pasta, toss everything with pesto.
+Turkey bolognese gnocchi bake|Dinner|tky 250,gno 250,psa 250,moz 62.5,spi 125,hrb 1|Brown mince, add passata, gnocchi and spinach. Top with mozzarella and bake 15 minutes.
+Beef stir-fry noodles|Dinner|stk 225,ndl 125,sfv 320,soy 30,hon 17,gar 1,oil 10|Fry steak strips, then veg. Add cooked noodles, soy, honey and garlic.
+Shakshuka with feta|Dinner|egg 4,tom 400,chk 120,pep 1,oni 1,fet 50,brd 3,pap 1|Cook onion, pepper, chickpeas and tomatoes 10 minutes. Crack in eggs, cover until set. Add feta.
+Cottage pie|Dinner|bm 250,pot 500,veg 250,tom 200,stc 1,chd 25|Brown mince with tomatoes, veg and stock. Top with mash and cheese, bake 20 minutes.
+Honey garlic chicken|Dinner|chb 325,ric 100,brc 350,hon 34,soy 30,gar 2,oil 5|Fry chicken, glaze with honey, soy and garlic. Serve with rice and broccoli.
+Chicken parmo-style traybake|Dinner|chb 325,moz 62.5,psa 125,pot 500,sld 100,oil 10,hrb 1|Roast potatoes 40 minutes. Bake chicken topped with passata and mozzarella for the last 25.
+Beef tacos with avocado|Dinner|bm 250,wrp 2,avo 0.5,chd 25,kid 60,yog 50,sls 75,sld 50,faj 1|Brown mince with seasoning and fill the wraps.
+Creamy tuna sweetcorn pasta|Lunch|tun 102,pst 100,swc 130,may 25,chd 40|Boil the pasta. Drain and stir in everything else.
+Tuna melt toasties|Lunch|brd 4,tun 102,chd 50,may 25,cuc 100|Mix tuna and mayo. Fill the bread, add cheese and toast in a pan. Cucumber on the side.
+Chicken sweetcorn sandwiches|Lunch|brd 4,chb 162.5,may 50,swc 130,sld 50|Cook and chop the chicken. Mix with mayo and sweetcorn and fill the bread.
+Cheesy beans jacket|Lunch|pot 400,bkb 400,chd 40|Microwave the potato 10 minutes. Top with hot beans and cheese.
+Ham and cheese quesadillas|Lunch|wrp 2,ham 125,chd 50,sls 75|Fill the wraps, fold and toast 2 minutes a side.
+Chicken pesto wraps|Lunch|wrp 2,chb 162.5,pes 38,moz 62.5,tmt 125|Cook sliced chicken and roll up with the rest.
+Banana skyr oats|Breakfast|sky 175,ban 1,oat 40,hon 17|Stir together in a bowl.
+Beans and egg on toast|Breakfast|brd 2,bkb 200,egg 1|Toast the bread, warm the beans and fry the egg without oil.
+Ham soft cheese bagel|Breakfast|bgl 1,cre 50,ham 62.5|Toast the bagel and fill.
+Tuna pasta bake|Dinner|tun 102,pst 125,psa 250,swc 130,chd 50|Boil pasta. Mix with tuna, passata and sweetcorn. Top with cheese and bake 15 minutes.
+Pesto chicken traybake|Dinner|chb 325,pot 400,pes 38,tmt 125,moz 62.5,oil 10|Roast potatoes in oil 20 minutes. Add chicken, pesto, tomatoes and mozzarella for 25 more.
+BBQ chicken rice|Dinner|chb 162.5,ric 125,bbq 50,swc 130,chd 40,oil 5|Fry chicken, add BBQ sauce. Serve on rice with sweetcorn and cheese.
+Salmon pesto pasta|Dinner|slm 240,pst 100,pes 38,spi 125|Bake salmon 15 minutes. Flake into cooked pasta with pesto and spinach.
+Chilli cheese wedges|Dinner|bm 250,pot 400,kid 120,psa 125,chd 50,yog 50,chi 1|Bake wedges 40 minutes. Brown mince, add chilli, beans and passata. Pile up with cheese and yoghurt.
+Garlic prawn pasta|Dinner|prw 200,pst 125,cre 100,spi 125,oil 20,gar 2|Boil pasta. Fry garlic and prawns, stir in soft cheese, spinach and pasta.
+Creamy chicken mushroom pasta|Dinner|chb 325,pst 100,cre 100,mus 200,oil 10|Fry chicken and mushrooms. Stir in soft cheese and cooked pasta.
+Skyr and berries|Snack|sky 175,ber 100|Top the skyr with berries.
+Yoghurt and honey|Snack|yog 250,hon 17|Stir the honey into the yoghurt.
+Banana and peanut butter|Snack|ban 1,pb 34|Slice and spread.
+Apple and almonds|Snack|app 1,alm 25|Eat together.
+Boiled eggs|Snack|egg 2|Boil for 8 minutes.
+Cottage cheese on toast|Snack|brd 2,cot 150|Toast the bread and top it.
+Peanut butter toast|Snack|brd 2,pb 17|Toast and spread.
+Tuna on toast|Snack|brd 1,tun 102,may 20|Mix tuna and mayo and pile onto toast.
+Hummus and pitta|Snack|pit 1,hum 50,cuc 100|Dip the pitta and cucumber.
+Ham and soft cheese wrap|Snack|wrp 1,ham 62.5,cre 25|Spread, fill and roll.
+Lidl protein bar|Snack|pbr 1|Eat straight from the wrapper.
+Chicken mayo jacket|Lunch|chb 162.5,pot 500,may 25,swc 65,chd 25|Bake the potato. Cook the chicken and mix with mayo and sweetcorn. Top with cheese.
+BBQ chicken wraps|Lunch|chb 162.5,wrp 2,bbq 50,chd 40,sld 50|Fry sliced chicken, stir in BBQ sauce and wrap with the rest.
+Chicken egg fried rice|Lunch|chb 162.5,ric 100,egg 2,veg 125,soy 15,oil 10|Cook and cool the rice. Fry chicken, add veg, egg and rice, then soy.
+Chicken salsa rice bowl|Lunch|chb 162.5,ric 100,kid 120,sls 100,yog 100,chd 20,faj 1|Fry chicken with seasoning. Serve on rice with everything else.
+Chicken pesto pasta salad|Lunch|chb 162.5,pst 100,pes 38,tmt 125,moz 62.5|Cook pasta and chicken, cool and toss with the rest.
+Chicken noodle soup|Lunch|chb 162.5,ndl 125,sfv 160,soy 30,egg 1,stc 1|Simmer chicken in stock. Add veg, noodles, soy and a boiled egg.
+Chicken tikka pittas|Lunch|chb 162.5,pit 3,yog 125,cur 25,cuc 150|Coat chicken in paste and half the yoghurt, then fry. Fill pittas with cucumber and the rest.
+Chicken tikka masala|Dinner|chb 325,ric 100,cur 50,yog 125,tom 200,oni 1,oil 5|Fry onion, chicken and paste. Add tomatoes and simmer 20 minutes. Stir in yoghurt and serve with rice.
+BBQ chicken thighs and wedges|Dinner|cht 300,pot 500,bbq 50,swc 130,oil 10|Roast wedges and chicken 35 minutes. Brush with BBQ sauce for the last 10.
+Cheesy chicken mushroom rice|Dinner|chb 325,ric 100,mus 200,spi 50,cre 50,chd 40,stc 1|Fry chicken and mushrooms, add rice and stock and simmer until soft. Stir in the rest.
+One-pot tomato chicken pasta|Dinner|chb 325,pst 125,psa 250,moz 62.5,spi 125,hrb 1|Brown chicken, add passata, pasta and water and simmer 15 minutes. Add spinach and mozzarella.
+Chicken satay noodles|Dinner|chb 325,ndl 125,pb 17,soy 30,sfv 320|Fry chicken and veg. Add noodles, peanut butter, soy and a splash of water.
+Lemon chicken couscous traybake|Dinner|chb 325,cou 100,pep 2,oni 1,fet 50,lem 1,oil 10|Roast chicken and veg 25 minutes. Serve on couscous with feta and lemon.
+Creamy chicken broccoli pasta|Dinner|chb 325,pst 125,brc 175,cre 100|Cook pasta and broccoli. Fry chicken and stir everything into the soft cheese.
+Coconut chicken rice|Dinner|chb 325,ric 125,coc 200,spi 125,soy 15,hon 17|Simmer chicken in coconut milk, soy and honey. Add spinach and serve on rice.
+Tuna mayo sushi bowl|Lunch|sus 125,tun 102,may 25,swc 65,cuc 100,avo 0.5,soy 15|Rinse and cook the rice. Mix tuna and mayo. Top the rice with everything.
+Prawn sushi bowl|Lunch|sus 125,prw 200,may 20,cuc 100,avo 0.5,soy 15|Cook the rice. Top with prawns, cucumber, avocado, mayo and soy.
+Teriyaki chicken sushi lunch bowl|Lunch|sus 125,chb 162.5,brc 175,soy 30,hon 17,oil 10|Cook the rice. Fry chicken and broccoli, add soy and honey and spoon over.
+Salmon teriyaki sushi bowl|Dinner|sus 125,slm 120,egg 2,cuc 150,avo 0.5,soy 30,hon 17|Cook the rice. Bake salmon glazed with soy and honey for 15 minutes. Fry the eggs without oil and assemble.
+Teriyaki chicken sushi dinner bowl|Dinner|sus 125,chb 325,brc 175,avo 0.5,soy 30,hon 17|Cook the rice. Fry chicken in a non-stick pan, glaze with soy and honey and serve with broccoli and avocado.
+Beef and egg sushi rice bowl|Dinner|sus 125,bm 250,egg 1,spi 125,cuc 100,soy 30,hon 17,oil 5|Cook the rice. Brown mince with soy and honey. Wilt spinach, fry the egg and assemble.`.split('\n').map((l,i)=>{const[n,t,g,h]=l.split('|');const ing=g.split(',').map(x=>x.split(' '));const sum=f=>Math.round(ing.reduce((s,[k,q])=>s+I[k][f]*q/(I[k].u?100:1),0));return{i,n,t,ing,h,c:sum('c'),p:sum('p')}});
+const PK={"sus":[500,1],"chb":[650.0,1],"cht":[600.0,0],"tky":[500.0,0],"bm":[500.0,1],"stk":[450.0,0],"prk":[500.0,0],"slm":[240.0,1],"cod":[250.0,0],"prw":[200.0,0],"ham":[125.0,0],"bac":[300.0,0],"tun":[102.0,0],"yog":[500.0,0],"sky":[350.0,1],"cot":[300.0,0],"mlk":[1136.0,0],"chd":[400.0,0],"moz":[125.0,0],"fet":[200.0,0],"hum":[200.0,0],"pes":[190.0,1],"cre":[200.0,0],"gno":[500.0,0],"oat":[1000.0,0],"ric":[1000.0,0],"pst":[500.0,0],"ndl":[250.0,0],"cou":[500.0,0],"len":[500.0,0],"kid":[240.0,0],"chk":[240.0,0],"bkb":[400.0,0],"psa":[500.0,0],"tom":[400.0,0],"coc":[400.0,0],"cur":[200.0,0],"soy":[150.0,0],"sls":[300.0,0],"may":[500.0,0],"oil":[1000.0,0],"pb":[340.0,0],"hon":[340.0,0],"swc":[260.0,0],"bbq":[500.0,0],"alm":[200.0,0],"pot":[2000.0,0],"swp":[1000.0,0],"brc":[350.0,0],"spi":[250.0,0],"mus":[400.0,0],"sld":[100.0,0],"tmt":[250.0,0],"cuc":[300.0,0],"veg":[1000.0,0],"sfv":[320.0,0],"ber":[500.0,0],"egg":[12.0,0],"brd":[20.0,0],"wrp":[8.0,1],"bun":[6.0,1],"bgl":[5.0,0],"pit":[6.0,0],"pep":[3.0,0],"oni":[3.0,0],"ban":[5.0,0],"avo":[2.0,0],"app":[6.0,0],"lem":[4.0,0],"gar":[10.0,0],"pbr":[3.0,1]};
+const size=k=>PK[k][0]+(I[k].u?' '+I[k].u:'')+(PK[k][1]?'':'*');
+const part=(k,q)=>PK[k]&&I[k].u?' ('+(PK[k][0]==q?'1':'1/'+Math.round(PK[k][0]/q))+' pack)':'';
+const buy=(k,t)=>{if(!PK[k])return'';const m=Math.ceil(t/PK[k][0]-1e-9),l=Math.round((m*PK[k][0]-t)*10)/10;return`<small style="display:block">Buy ${m} × ${size(k)}${l?', '+l+(I[k].u?' '+I[k].u:'')+' spare':''}</small>`};
+const $=id=>document.getElementById(id);
+let sel={},got={},have={},plan={},view='meals',tab='All';
+try{const v=JSON.parse(localStorage.getItem('meals'))||{};sel=v.sel||{};got=v.got||{};have=v.have||{};plan=v.plan||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('meals',JSON.stringify({sel,got,have,plan}))}catch(e){}};
+const amt=(k,q)=>I[k].a=='S'?'':q+(I[k].u?' '+I[k].u:'');
+const G=[['Chicken',['chb','cht']],['Beef',['bm','stk']],['Turkey',['tky']],['Pork',['prk','ham','bac']],['Fish',['slm','cod','prw','tun']],['Other',['pbr']],['Veggie']];
+const group=r=>(G.find(([g,k])=>k&&r.ing.some(x=>k.includes(x[0])))||['Veggie'])[0];
+const shown={};
+function meals(){
+ const s=$('s').value.toLowerCase();
+ $('f').innerHTML=['All','Easy','Breakfast','Lunch','Dinner','Snack'].map(t=>`<button data-tab="${t}" class="${t==tab?'on':''}">${t}</button> `).join('');
+ const hits=R.filter(r=>(tab=='All'||(tab=='Easy'&&r.i>=40)||r.t==tab)&&(r.n+r.ing.map(x=>I[x[0]].n)).toLowerCase().includes(s));
+ const row=r=>`<div class="row"><button class="n" data-open="${r.i}">${r.n}<small>${r.c} kcal, ${r.p} g protein</small></button><button class="add" data-add="${r.i}" aria-label="Add ${r.n} to list">Add${sel[r.i]?' ('+sel[r.i]+')':''}</button></div>`;
+ $('m').innerHTML=G.map(([g])=>{const l=hits.filter(r=>group(r)==g);return l.length?`<details data-g="${g}" ${s||shown[g]?'open':''}><summary>${g} (${l.length})</summary>${l.map(row).join('')}</details>`:''}).join('')||'<p>No meals match. Try another ingredient.</p>';
+}
+function list(){
+ const tot={},ids=Object.keys(sel);let n=0;
+ ids.forEach(i=>{n+=sel[i];R[i].ing.forEach(([k,q])=>tot[k]=(tot[k]||0)+q*sel[i])});
+ const A={V:'Fruit and veg',B:'Bakery',M:'Meat and fish',F:'Fridge',C:'Cupboard',Z:'Frozen',S:'Seasonings'};
+ $('list').innerHTML='<h2>Shopping list</h2>'+(n?ids.map(i=>`<div class="row q"><span class="n">${R[i].n}</span><button data-less="${i}" aria-label="One less">−</button>${sel[i]}<button data-add="${i}" aria-label="One more">+</button></div>`).join('')+Object.keys(A).map(a=>{const ks=Object.keys(tot).filter(k=>I[k].a==a&&!have[k]);return ks.length?`<h3>${A[a]}</h3>`+ks.map(k=>`<div class="it"><label><input type="checkbox" data-got="${k}" ${got[k]?'checked':''}><span>${I[k].n}${buy(k,tot[k])}</span><b>${amt(k,tot[k])}</b></label><button data-have="${k}" aria-label="I already have ${I[k].n}">×</button></div>`).join(''):''}).join('')+(Object.keys(tot).some(k=>have[k])?'<h3>Already at home (tap to put back)</h3>'+Object.keys(tot).filter(k=>have[k]).map(k=>`<button data-have="${k}">${I[k].n}</button> `).join(''):'')+'<p><button data-clear>Clear list</button></p>':'<p>Add a meal and its ingredients appear here.</p>');
+ $('jump').textContent=`Shopping list (${n})`;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='jump')return $('list').scrollIntoView();
+ if(d.tab)tab=d.tab;
+ if(d.view)view=d.view;
+ if(d.have)have[d.have]?delete have[d.have]:have[d.have]=1;
+ if(d.open){const r=R[d.open];$('d').innerHTML=`<h2>${r.n}</h2><p>${r.c} kcal, ${r.p} g protein, 1 portion</p><h3>Ingredients</h3>${r.ing.map(([k,q])=>`<label><span>${I[k].n}</span><b>${amt(k,q)}${part(k,q)}</b></label>`).join('')}<h3>Method</h3><ol>${r.h.split('. ').map(x=>`<li>${x.replace(/\.$/,'')}.</li>`).join('')}</ol><button class="add" data-add="${r.i}" data-shut="1">Add to list</button> <button data-shut="1">Close</button>`;$('d').showModal()}
+ if(d.add)sel[d.add]=(sel[d.add]||0)+1;
+ if(d.less){if(!--sel[d.less])delete sel[d.less];let x=used(d.less);for(const k in plan)if(plan[k]==d.less&&x>(sel[d.less]||0)){delete plan[k];x--}}
+ if('clear'in d){sel={};got={};have={};plan={}}
+ if(d.shut)$('d').close();
+ save();meals();list();week();
+});
+$('list').addEventListener('change',e=>{got[e.target.dataset.got]=e.target.checked;save()});
+$('s').addEventListener('input',meals);
+$('m').addEventListener('toggle',e=>{if(!$('s').value)shown[e.target.dataset.g]=e.target.open},true);
+const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],S=['Breakfast','Lunch','Dinner','Snack','Snack'];
+const used=i=>Object.values(plan).filter(x=>x==i).length;
+const day=n=>D[(n+7)%7];
+// name: [days it can be made ahead, what to prep]
+const K={'Chicken tikka masala':[2,'curry, not rice'],'One-pot tomato chicken pasta':[2,'sauce and chicken'],'Peanut banana oats':[1,'oats'],'Banana skyr oats':[1,'mix'],'Boiled eggs':[2,'boil'],'Spaghetti bolognese':[2,'sauce'],'Chicken curry':[2,'curry, not rice'],'Chickpea and prawn curry':[2,'sauce, no prawns'],'Cottage pie':[2,'assemble'],'Turkey bolognese gnocchi bake':[2,'mince sauce'],'Shakshuka with feta':[2,'tomato base'],'Beef tacos with avocado':[2,'mince'],'Chilli cheese wedges':[2,'chilli'],'Tuna pasta bake':[2,'assemble'],'Beef burger and wedges':[1,'shape burgers'],'Chicken fajitas':[1,'slice chicken and veg'],'Honey garlic chicken':[1,'glaze']};
+function week(){
+ $('v').innerHTML=[['meals','Meals'],['plan','Week plan']].map(([k,t])=>`<button data-view="${k}" class="${view==k?'on':''}">${t}</button> `).join('');
+ $('b').hidden=view!='meals';$('w').hidden=view!='plan';document.querySelector('main').classList.toggle('wide',view=='plan');
+ const prep=D.map(()=>[]),early=[],at={};
+ for(const key in plan){const[a,j]=key.split('-').map(Number),i=plan[key];if(S[j]!='Lunch'&&K[R[i].n])(at[i]=at[i]||[]).push(a)}
+ for(const i in at){const n=R[i].n,k=K[n][0],soak=n=='Peanut banana oats';let q=at[i].sort((a,b)=>a-b);while(q.length){const c=soak?q[0]-1:q[0],m=q.filter(a=>a<=c+k).length;if(soak||m>1){const t=`${soak?'Soak':'Cook'} ${m} × ${n}`;c<0?early.push(t):prep[c].push(t)}q=q.slice(m)}}
+ const cell=(a,j)=>{const key=a+'-'+j,v=plan[key],r=v!=null?R[v]:null,s=S[j],x=r&&s!='Lunch'&&K[r.n];
+  const note=!r?'':!x?'Make on the day':r.n=='Peanut banana oats'?`Must soak ${day(a-1)} night`:`Can prep ${x[0]>1?day(a-x[0])+' or ':''}${day(a-1)}: ${x[1]}`;
+  return`<div class="c"><label><span>${r?r.n:'+ Add'}</span><select data-slot="${key}" aria-label="${D[a]} ${s}"><option value="">None</option>${R.filter(m=>m.t==s&&(s=='Snack'||sel[m.i])).map(m=>`<option value="${m.i}" ${v!=null&&v==m.i?'selected':''}>${m.n} (${m.c} kcal)</option>`).join('')}</select></label><small>${note}</small></div>`};
+ const sum=a=>{let c=0,p=0;S.forEach((s,j)=>{const v=plan[a+'-'+j];if(v!=null){c+=R[v].c;p+=R[v].p}});return`<div>${c} kcal<br>${p} g protein</div>`};
+ const x=$('w').querySelector('.cal')?.scrollLeft||0;
+ $('w').innerHTML='<p>Tap a box to choose. Lunches are made on the day. Keep cooked food in the fridge for 2 days at most (rice 24 hours), or freeze it.</p>'+(early.length?`<p><b>Sunday before:</b> ${early.join(', ')}</p>`:'')+'<div class="cal"><div class="g"><b></b>'+D.map(d=>`<b>${d}</b>`).join('')+'<b>Batch</b>'+prep.map(l=>`<div>${l.join('<br>')}</div>`).join('')+S.map((s,j)=>`<b>${s}</b>`+D.map((d,a)=>cell(a,j)).join('')).join('')+'<b>Total</b>'+D.map((d,a)=>sum(a)).join('')+'</div></div>';
+ $('w').querySelector('.cal').scrollLeft=x;
+}
+$('w').addEventListener('change',e=>{const k=e.target.dataset.slot,v=e.target.value;if(v){plan[k]=v;const u=used(v);if(u>(sel[v]||0))sel[v]=u}else delete plan[k];save();meals();list();week()});
+meals();list();week();
+</script></body></html>
