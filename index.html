@@ -50,6 +50,9 @@ aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--card);bo
 .slot button.empty{border-style:dashed;border-color:var(--field);color:var(--mut)}
 .slot button:not(.empty){background:var(--tint);color:var(--tink);border-color:var(--tint)}
 .slot small{display:block;color:var(--mut);font-size:.8rem;margin:3px 4px 0}
+.box{position:relative}.slot .box .rm{position:absolute;top:2px;right:2px;width:30px;min-height:30px;padding:0;text-align:center;border:0;background:none;font-size:1.1rem}.slot .box button:not(.empty):not(.rm){padding-right:32px}
+.cupadd{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.cupadd select{flex:1;min-width:0}.cupadd input,.it .qty{width:96px}
+.it .name{flex:1;padding:10px 0}
 .total{border-top:1px solid var(--line);padding:8px 4px 0;font-weight:600}
 .total small{display:block;font-weight:400;color:var(--mut)}
 .batch{background:var(--tint);color:var(--tink);border-radius:8px;padding:6px 8px;font-size:.85rem}
@@ -96,6 +99,7 @@ main,.full aside{padding:16px}
 <button data-view="meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-4 10h4"/></svg>Meals</button>
 <button data-view="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Week plan</button>
 <button data-view="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Shopping<em id="count"></em></button>
+<button data-view="cup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18M9 11v2M15 11v2"/></svg>Cupboard</button>
 </nav>
 <main>
 <div id="b"><h2>Meals</h2><div id="wm"></div>
@@ -106,6 +110,7 @@ main,.full aside{padding:16px}
 <div class="grid" id="m"></div><button class="more" id="more">Show more</button>
 <details class="about"><summary>About portions and figures</summary><p>Breakfasts are about 400 kcal, lunches 800 and dinners 1,000, so one of each stays under 2,300. Portions are set as fractions of a pack; * marks a pack size I have assumed. Items with a brand name come from Lidl listings; for the rest, pick Lidl’s own label. Ranges vary by store. Figures are per portion and estimated. 82 dinners are Lidl versions of ideas from <a href="https://www.bbcgoodfood.com/recipes/collection/high-protein-dinner-recipes">BBC Good Food&#8217;s high-protein dinners</a>.</p></details></div>
 <div id="w" hidden></div>
+<div id="c" hidden></div>
 </main>
 <aside id="list"></aside>
 </div>
@@ -304,12 +309,16 @@ const iso=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${Str
 const addDays=(w,n)=>{const t=new Date(w+'T12:00');t.setDate(t.getDate()+n);return iso(t)};
 const short=w=>new Date(w+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const today=iso(new Date()),thisWeek=addDays(today,-((new Date().getDay()+6)%7));
-let weeks={},cur=thisWeek,done=false,saved='';
-const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};got=o.got||{};have=o.have||{};plan=o.plan||{};done=!!o.done};
-const save=()=>{const o={sel,got,have,plan,done};if([sel,got,have,plan].some(x=>Object.keys(x).length))weeks[cur]=o;else delete weeks[cur];try{localStorage.setItem('meals',JSON.stringify({weeks}))}catch(e){}};
+let weeks={},cup={},cur=thisWeek,done=false,delta={},from={},saved='';
+const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};got=o.got||{};have=o.have||{};plan=o.plan||{};done=!!o.done;delta=o.delta||{};from=o.from||{}};
+const save=()=>{const o={sel,got,have,plan,done,delta,from};if([sel,got,have,plan].some(x=>Object.keys(x).length))weeks[cur]=o;else delete weeks[cur];try{localStorage.setItem('meals',JSON.stringify({weeks,cup}))}catch(e){}};
 try{const v=JSON.parse(localStorage.getItem('meals'))||{};
+ cup=v.cup||{};
  if(v.weeks)weeks=v.weeks;
- else if(v.sel||v.plan){weeks[thisWeek]={sel:v.sel||{},got:v.got||{},have:v.have||{},plan:v.plan||{}};localStorage.setItem('meals',JSON.stringify({weeks}))}
+ else if(v.sel||v.plan)weeks[thisWeek]={sel:v.sel||{},got:v.got||{},have:v.have||{},plan:v.plan||{}};
+ // "already have" ticks from before there was a cupboard move into it
+ for(const w of Object.values(weeks)){for(const k in w.have||{}){const t=Object.entries(w.sel||{}).reduce((s,[i,n])=>s+R[i].ing.reduce((a,[x,q])=>a+(x==k?q*n:0),0),0);cup[k]=Math.max(cup[k]||0,t||1)}w.have={}}
+ if(v.weeks||v.sel||v.plan)localStorage.setItem('meals',JSON.stringify({weeks,cup}));
 }catch(e){}
 // open on the first week whose shop is not done yet
 while(weeks[cur]?.done)cur=addDays(cur,7);
@@ -317,7 +326,22 @@ load(cur);
 const title=w=>w==thisWeek?'This week':w==addDays(thisWeek,7)?'Next week':'Week of '+short(w);
 const weekbar=()=>`<div class="weekbar"><button data-week="-7" aria-label="Previous week"${cur>thisWeek||Object.keys(weeks).some(w=>w<cur)?'':' disabled'}>‹</button><span><b>${title(cur)}</b> ${short(cur)} to ${short(addDays(cur,6))}${done?' · shop done':''}</span><button data-week="7" aria-label="Next week">›</button></div>`;
 // adding to a week that was already shopped means there is something left to buy
-const bump=i=>{if(done){done=false;R[i].ing.forEach(([k])=>delete got[k])}};
+const r2=x=>Math.round(x*100)/100;
+const setCup=(k,v)=>{v=r2(v);if(v>0)cup[k]=v;else delete cup[k]};
+const totals=()=>{const t={};for(const i in sel)R[i].ing.forEach(([k,q])=>t[k]=r2((t[k]||0)+q*sel[i]));return t};
+const needed=(k,t)=>{const h=done?from[k]||0:cup[k]||0;return I[k].a=='S'?(h?0:t):Math.max(0,r2(t-h))};
+// finishing a shop uses up cupboard stock; spare packs of cupboard and freezer food go back in
+function finish(){delta={};from={};
+ for(const[k,t]of Object.entries(totals())){const h=cup[k]||0;
+  if(I[k].a=='S'){if(h)from[k]=t;continue}
+  const need=Math.max(0,t-h),bought=need&&PK[k]&&'CZ'.includes(I[k].a)?Math.ceil(need/PK[k][0]-1e-9)*PK[k][0]:need;
+  from[k]=r2(Math.min(h,t));setCup(k,h+bought-t);delta[k]=r2((cup[k]||0)-h);got[k]=true}
+ done=true}
+function reopen(){for(const k in delta)setCup(k,(cup[k]||0)-delta[k]);delta={};from={};done=false}
+// drop one portion from the list; after a shop its uneaten cupboard food stays in the cupboard
+function drop(i){if(!sel[i])return;if(!--sel[i])delete sel[i];if(done)R[i].ing.forEach(([k,q])=>{if('CZ'.includes(I[k].a))setCup(k,(cup[k]||0)+ +q)})}
+function unplan(key){const i=plan[key];if(i==null)return;delete plan[key];drop(i)}
+const bump=i=>{if(done){reopen();R[i].ing.forEach(([k])=>delete got[k])}};
 const amt=(k,q)=>I[k].a=='S'?'':q+(I[k].u?' '+I[k].u:'');
 const G=[['Chicken',['chb','cht']],['Beef',['bm','stk','stw','cbf']],['Turkey',['tky']],['Pork',['prk','ham','bac','pmn','pfl','gam']],['Fish',['slm','cod','prw','tun','trt','bas','tns','sfm']],['Other',['pbr','lmb']],['Veggie']];
 const group=r=>(G.find(([g,k])=>k&&r.ing.some(x=>k.includes(x[0])))||['Veggie'])[0];
@@ -338,13 +362,18 @@ function list(){
  const tot={},ids=Object.keys(sel);let n=0;
  ids.forEach(i=>{n+=sel[i];R[i].ing.forEach(([k,q])=>tot[k]=(tot[k]||0)+q*sel[i])});
  const A={V:'Fruit and veg',B:'Bakery',M:'Meat and fish',F:'Fridge',C:'Cupboard',Z:'Frozen',S:'Seasonings'};
- const aisles=Object.keys(A).map(a=>{const ks=Object.keys(tot).filter(k=>I[k].a==a&&!have[k]);return ks.length?`<section><h3>${A[a]}</h3>`+ks.map(k=>`<div class="it"><label><input type="checkbox" data-got="${k}" ${got[k]?'checked':''}><span>${I[k].n}${buy(k,tot[k])}</span><b>${amt(k,Math.round(tot[k]*100)/100)}</b></label><button data-have="${k}" aria-label="I already have ${I[k].n}" title="I already have this">×</button></div>`).join('')+'</section>':''}).join('');
- const home=Object.keys(tot).filter(k=>have[k]);
+ const aisles=Object.keys(A).map(a=>{const ks=Object.keys(tot).filter(k=>I[k].a==a&&needed(k,tot[k]));return ks.length?`<section><h3>${A[a]}</h3>`+ks.map(k=>`<div class="it"><label><input type="checkbox" data-got="${k}" ${got[k]?'checked':''}><span>${I[k].n}${buy(k,needed(k,tot[k]))}${needed(k,tot[k])<tot[k]?`<small>${amt(k,r2(tot[k]-needed(k,tot[k])))} from your cupboard</small>`:''}</span><b>${amt(k,needed(k,tot[k]))}</b></label><button data-have="${k}" aria-label="I have ${I[k].n} in the cupboard" title="In my cupboard">×</button></div>`).join('')+'</section>':''}).join('');
+ const home=Object.keys(tot).filter(k=>!needed(k,tot[k]));
  const picked=ids.map(i=>`<div class="sel"><span>${R[i].n}</span><button data-less="${i}" aria-label="One less ${R[i].n}">−</button>${sel[i]}<button data-add="${i}" aria-label="One more ${R[i].n}">+</button></div>`).join('');
  const shop=done?'<div class="batch">Shop done. This week is saved. <button data-undo>Undo</button></div>':'<p><button class="primary" data-done>Shop done, plan next week</button></p>';
- $('list').innerHTML='<h2>Shopping list</h2>'+weekbar()+(n?`${done?shop:''}<div class="aisles">${aisles}</div>`+(home.length?'<h3>Already at home (tap to put back)</h3><div class="home">'+home.map(k=>`<button data-have="${k}">${I[k].n}</button>`).join('')+'</div>':'')+(done?'':shop)+`<h3>Meals in this list (${n})</h3>${picked}<button class="clear" data-clear>Clear this week</button>`:'<p>Add a meal and its ingredients appear here.</p>');
+ $('list').innerHTML='<h2>Shopping list</h2>'+weekbar()+(n?`${done?shop:''}<div class="aisles">${aisles}</div>`+(home.length?'<h3>Covered by your cupboard (tap if you have run out)</h3><div class="home">'+home.map(k=>`<button data-gone="${k}">${I[k].n}</button>`).join('')+'</div>':'')+(done?'':shop)+`<h3>Meals in this list (${n})</h3>${picked}<button class="clear" data-clear>Clear this week</button>`:'<p>Add a meal and its ingredients appear here.</p>');
  $('wm').innerHTML=weekbar();
  $('count').textContent=n||'';
+}
+function cupboard(){
+ const A={C:'Cupboard',Z:'Frozen',S:'Seasonings',F:'Fridge',V:'Fruit and veg',B:'Bakery',M:'Meat and fish'};
+ const names=Object.keys(I).sort((a,b)=>I[a].n.localeCompare(I[b].n));
+ $('c').innerHTML='<h2>Cupboard</h2><p>What you already have. The shopping list only asks for the rest.</p><form class="cupadd" id="add"><select id="ck" aria-label="Item">'+names.map(k=>`<option value="${k}">${I[k].n}${I[k].u?' ('+I[k].u+')':''}</option>`).join('')+'</select><input id="cq" type="number" min="0" step="any" placeholder="Amount" aria-label="Amount, blank for one pack"><button class="primary">Add</button></form><p>Leave the amount blank to add one pack.</p>'+(Object.keys(cup).length?'<div class="aisles">'+Object.keys(A).map(a=>{const ks=names.filter(k=>I[k].a==a&&cup[k]);return ks.length?`<section><h3>${A[a]}</h3>`+ks.map(k=>`<div class="it"><span class="name">${I[k].n}</span>${a=='S'?'':`<input class="qty" type="number" min="0" step="any" data-qty="${k}" value="${cup[k]}" aria-label="Amount of ${I[k].n}">${I[k].u}`}<button data-gone="${k}" aria-label="Remove ${I[k].n}" title="Remove">×</button></div>`).join('')+'</section>':''}).join('')+'</div>':'<p>Nothing here yet.</p>');
 }
 const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],S=['Breakfast','Lunch','Dinner','Snack','Snack'];
 const used=i=>Object.values(plan).filter(x=>x==i).length;
@@ -357,7 +386,7 @@ function week(){
  for(const i in at){const n=R[i].n,k=K[n][0],soak=n=='Peanut banana oats';let q=at[i].sort((a,b)=>a-b);while(q.length){const c=soak?q[0]-1:q[0],m=q.filter(a=>a<=c+k).length;if(soak||m>1){const t=`${soak?'Soak':'Cook'} ${m} × ${n}`;c<0?early.push(t):prep[c].push(t)}q=q.slice(m)}}
  const cell=(a,j)=>{const key=a+'-'+j,v=plan[key],r=v!=null?R[v]:null,s=S[j],x=r&&s!='Lunch'&&K[r.n];
   const note=!r?'':!x?'Make on the day':r.n=='Peanut banana oats'?`Must soak ${day(a-1)} night`:`Can prep ${x[0]>1?day(a-x[0])+' or ':''}${day(a-1)}: ${x[1]}`;
-  return`<div class="slot"><span>${s}</span><button class="${r?'':'empty'}" data-slot="${key}" aria-label="${D[a]} ${s}: ${r?r.n:'empty'}">${r?r.n:'+ Add'}</button>${note?`<small>${note}</small>`:''}</div>`};
+  return`<div class="slot"><span>${s}</span><div class="box"><button class="${r?'':'empty'}" data-slot="${key}" aria-label="${D[a]} ${s}: ${r?r.n:'empty'}">${r?r.n:'+ Add'}</button>${r?`<button class="rm" data-remove="${key}" aria-label="Remove ${r.n} from ${D[a]}" title="Remove">×</button>`:''}</div>${note?`<small>${note}</small>`:''}</div>`};
  const sum=a=>{let c=0,p=0;S.forEach((s,j)=>{const v=plan[a+'-'+j];if(v!=null){c+=R[v].c;p+=R[v].p}});return`<div class="total">${c} kcal<small>${p} g protein</small></div>`};
  $('w').innerHTML='<h2>Week plan</h2>'+weekbar()+(saved?`<p class="batch" role="status">${saved}</p>`:'')+'<p>Tap a box to choose. Lunches are made on the day. Keep cooked food in the fridge for 2 days at most (rice 24 hours), or freeze it.</p>'+(early.length?`<p class="batch"><b>Sunday before:</b> ${early.join(', ')}</p>`:'')+'<div class="week">'+D.map((d,a)=>{const date=addDays(cur,a);return`<section class="day${date==today?' today':date<today?' past':''}"><h3>${d} ${+date.slice(8)}${date==today?' · Today':''}</h3>${prep[a].length?`<div class="batch">${prep[a].join('<br>')}</div>`:''}${S.map((s,j)=>cell(a,j)).join('')}${sum(a)}</section>`}).join('')+'</div>';
 }
@@ -375,9 +404,9 @@ function render(){
  // keep keyboard focus on the same control after redrawing
  const f=document.activeElement,key=f&&f.tagName!='DIALOG'&&[...f.attributes].find(a=>a.name.startsWith('data-'));
  $('app').className='app'+(view=='meals'?' rail':view=='list'?' full':'');
- $('b').hidden=view!='meals';$('w').hidden=view!='plan';$('list').hidden=view=='plan';
+ $('b').hidden=view!='meals';$('w').hidden=view!='plan';$('list').hidden=view!='meals'&&view!='list';$('c').hidden=view!='cup';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.view==view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- meals();list();week();
+ meals();list();week();cupboard();
  if(key&&!f.isConnected)document.querySelector(`[${key.name}="${key.value}"]`)?.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
@@ -389,17 +418,19 @@ document.addEventListener('click',e=>{
  saved='';
  if(d.view){view=d.view;scrollTo(0,0)}
  if(d.week){save();load(addDays(cur,+d.week))}
- if('done'in d){done=true;Object.keys(sel).forEach(i=>R[i].ing.forEach(([k])=>got[k]=true));save();saved=`Week of ${short(cur)} saved. Now planning the next one.`;load(addDays(cur,7));view='plan';scrollTo(0,0)}
- if('undo'in d)done=false;
+ if('done'in d){finish();save();saved=`Week of ${short(cur)} saved. Now planning the next one.`;load(addDays(cur,7));view='plan';scrollTo(0,0)}
+ if('undo'in d)reopen();
  if(d.add||d.choose)bump(d.add||d.choose);
  if(d.tab){tab=d.tab;shown=48}
  if(d.kind){kind=d.kind;shown=48}
- if(d.have)have[d.have]?delete have[d.have]:have[d.have]=1;
+ if(d.have){const t=totals()[d.have];setCup(d.have,Math.max(cup[d.have]||0,t||1))}
+ if(d.gone)delete cup[d.gone];
+ if(d.remove)unplan(d.remove);
  if(d.add)sel[d.add]=(sel[d.add]||0)+1;
- if(d.less){if(!--sel[d.less])delete sel[d.less];let x=used(d.less);for(const k in plan)if(plan[k]==d.less&&x>(sel[d.less]||0)){delete plan[k];x--}}
- if('clear'in d){sel={};got={};have={};plan={};done=false}
- if(d.choose){plan[slot]=d.choose;const u=used(d.choose);if(u>(sel[d.choose]||0))sel[d.choose]=u}
- if('empty'in d)delete plan[slot];
+ if(d.less){drop(d.less);let x=used(d.less);for(const k in plan)if(plan[k]==d.less&&x>(sel[d.less]||0)){delete plan[k];x--}}
+ if('clear'in d){sel={};got={};have={};plan={};done=false;delta={};from={}}
+ if(d.choose&&plan[slot]!=d.choose){unplan(slot);plan[slot]=d.choose;const u=used(d.choose);if(u>(sel[d.choose]||0))sel[d.choose]=u}
+ if('empty'in d)unplan(slot);
  const shut=d.choose||'empty'in d||'shut'in d;
  if(shut)b.closest('dialog').close();
  save();render();
@@ -408,6 +439,12 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.id=='sort'){sort=e.target.value;meals();$('sort').focus()}
  if(e.target.dataset.got){got[e.target.dataset.got]=e.target.checked;save()}
+ if(e.target.dataset.qty){setCup(e.target.dataset.qty,+e.target.value||0);save();render()}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!='add')return;e.preventDefault();
+ const k=$('ck').value,q=+$('cq').value||(PK[k]?PK[k][0]:1);
+ setCup(k,I[k].a=='S'?1:(cup[k]||0)+q);save();render();$('ck').focus();
 });
 $('s').addEventListener('input',()=>{shown=48;meals()});
 $('ps').addEventListener('input',options);
