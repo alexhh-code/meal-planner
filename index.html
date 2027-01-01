@@ -104,7 +104,7 @@ svg.chart{width:100%;height:150px;display:block;margin-top:14px;overflow:visible
 .shop{display:grid;grid-template-columns:330px minmax(0,1fr);gap:56px;align-items:start}.shop aside{position:sticky;top:104px}.shop aside>.row{margin-top:14px}
 .pick{display:grid;gap:20px}.pick>div{display:grid;gap:8px;justify-items:start}.pick .wk,.pick .loose{min-height:36px;padding:4px 14px;border-radius:18px}.pick [aria-pressed=true],.pick [aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--inv)}
 .seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}.seven button{display:block;padding:7px 0;line-height:1.2;font-size:.82rem;font-weight:500;border-radius:10px}.seven .num{display:block;font-size:1.05rem;font-weight:700}.seven small{display:grid;place-items:center;font-size:.8rem;height:17px;color:inherit}.seven small svg{width:13px;height:13px;stroke-width:3}
-.basket{margin:0 0 22px}.basket .stack{height:12px;margin-top:10px;border-radius:6px}.basket .stack i{background:var(--Lunch);min-width:0}
+.budget{margin:0 0 26px}.budget h3,.budget form{margin-top:0}.budget label{display:flex;align-items:center;gap:10px}.budget .stack{height:12px;border-radius:6px}.budget .stack i{background:var(--Lunch);min-width:0}.budget .row{margin-top:14px}.it b{text-align:right}.basket h3 small{display:block;font:400 1rem/1.5 var(--body,inherit)}.basket{margin:0 0 22px}.basket .stack{height:12px;margin-top:10px;border-radius:6px}.basket .stack i{background:var(--Lunch);min-width:0}
 #xn{flex-basis:100%}.aisles{columns:330px;column-gap:44px;margin-top:26px}.aisles.gap{margin-top:52px}.aisles section{break-inside:avoid;margin:0 0 34px}.aisles h3{padding-bottom:9px;margin:0;border-bottom:2px solid var(--ink)}
 .it{display:flex;gap:4px;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:14px;align-items:flex-start;padding:12px 0;cursor:pointer;min-width:0}.it label>span,.it>span{flex:1;min-width:0;font-weight:600;overflow-wrap:break-word}.it small{display:block;font-weight:400}.it b{white-space:nowrap;font-weight:600}
 .it input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;margin:0}.it :checked~span,.it :checked~b{text-decoration:line-through;opacity:.5}.it .ico{background:none;color:var(--mut);width:40px;margin-right:-10px}.it .qty{width:96px}.it>span{padding:14px 0}
@@ -361,9 +361,15 @@ Chicken stir fry with rice|Dinner|chb 200,sfv 320,ric 90,soy 20,swt 30,oil 10|Bo
 Greek yoghurt fruit pot|Snack|yog 200,ber 100|Top the yoghurt with the fruit.
 Protein bar and apple|Snack|pbr 1,app 1|Eat as it is.
 Chickpea and sweetcorn salad|Snack|pep 1,cuc 140,chk 120,swc 70|Chop the pepper and cucumber and toss with the chickpeas and sweetcorn.`.split('\n').map((l,i)=>{const[n,t,g,h]=l.split('|');const ing=g.split(',').map(x=>x.split(' '));const sum=f=>Math.round(ing.reduce((s,[k,q])=>s+I[k][f]*q/(I[k].u?100:1),0));return{i,n,t,ing,h,c:sum('c'),p:sum('p')}});
-const PK={"leg":[1000.0,1],"wtc":[240.0,1],"sms":[100.0,1],"muf":[6.0,1],"fry":[1000.0,1],"sus":[500,1],"chb":[650.0,1],"cht":[600.0,0],"tky":[500.0,0],"bm":[500.0,1],"stk":[450.0,0],"prk":[500.0,0],"slm":[240.0,1],"cod":[250.0,0],"prw":[200.0,0],"ham":[125.0,0],"bac":[300.0,0],"tun":[102.0,0],"yog":[500.0,0],"sky":[350.0,1],"cot":[300.0,0],"mlk":[1136.0,0],"chd":[400.0,0],"moz":[125.0,0],"fet":[200.0,0],"hum":[200.0,0],"pes":[190.0,1],"cre":[200.0,0],"gno":[500.0,0],"oat":[1000.0,0],"ric":[1000.0,0],"pst":[500.0,0],"ndl":[250.0,0],"cou":[500.0,0],"len":[500.0,0],"kid":[240.0,0],"chk":[240.0,0],"bkb":[400.0,0],"psa":[500.0,0],"tom":[400.0,0],"coc":[400.0,0],"cur":[200.0,0],"soy":[150.0,0],"sls":[300.0,0],"may":[500.0,0],"oil":[1000.0,0],"pb":[340.0,0],"hon":[340.0,0],"swc":[260.0,0],"bbq":[500.0,0],"alm":[200.0,0],"pot":[2000.0,0],"swp":[1000.0,0],"brc":[350.0,0],"spi":[250.0,0],"mus":[400.0,0],"sld":[100.0,0],"tmt":[250.0,0],"cuc":[300.0,0],"veg":[1000.0,0],"sfv":[320.0,0],"ber":[500.0,0],"egg":[12.0,0],"brd":[20.0,0],"wrp":[8.0,1],"bun":[6.0,1],"bgl":[5.0,0],"pit":[6.0,0],"pep":[3.0,0],"oni":[3.0,0],"ban":[5.0,0],"avo":[2.0,0],"app":[6.0,0],"lem":[4.0,0],"gar":[10.0,0],"pbr":[3.0,1],"stw":[400.0,0],"cbf":[340.0,0],"pmn":[500.0,0],"pfl":[450.0,0],"chz":[200.0,0],"gam":[750.0,0],"phm":[80.0,0],"lmb":[500.0,0],"trt":[220.0,0],"bas":[500.0,0],"tns":[250.0,0],"sfm":[400.0,0],"tof":[400.0,0],"stf":[200.0,0],"vmn":[500.0,0],"hal":[225.0,0],"crm":[300.0,0],"crf":[300.0,0],"msc":[250.0,0],"par":[200.0,0],"but":[250.0,0],"pas":[320.0,0],"sdr":[180.0,0],"arb":[500.0,0],"bul":[500.0,0],"puy":[250.0,0],"blk":[240.0,0],"can":[240.0,0],"mxb":[240.0,0],"ref":[435.0,0],"flr":[1500.0,0],"crn":[500.0,0],"sug":[1000.0,0],"swt":[500.0,0],"ter":[150.0,0],"sri":[450.0,0],"ket":[500.0,0],"dij":[200.0,0],"chp":[100.0,0],"pur":[13.0,0],"cas":[200.0,0],"pnt":[200.0,0],"pin":[100.0,0],"ses":[100.0,0],"olv":[160.0,0],"rai":[500.0,0],"art":[240.0,0],"rpp":[290.0,0],"crb":[150.0,0],"nan":[2.0,0],"lee":[500.0,0],"cgt":[500.0,0],"aub":[300.0,0],"car":[1000.0,0],"cel":[350.0,0],"cau":[600.0,0],"swd":[600.0,0],"clc":[600.0,0],"kal":[200.0,0],"grb":[200.0,0],"spr":[100.0,0],"cab":[900.0,0],"bsq":[1000.0,0],"bsp":[500.0,0],"pkc":[250.0,0],"gin":[125.0,0],"chl":[3.0,0],"lim":[4.0,0],"orn":[5.0,0],"pea":[1000.0,0]};
+// pack size, whether the size is known, price in pounds, price source: 1 lidl.co.uk on 1 Jan 2027, 2 Lidl's published 2026 price lists, 0 my estimate
+const PK={"leg":[1000,1,2.49,0],"wtc":[240,1,2.29,0],"sms":[100,1,2.79,0],"muf":[6,1,0.79,0],"fry":[1000,1,1.39,0],"sus":[500,1,1.25,0],"chb":[650,1,4.49,0],"cht":[600,0,3.79,0],"tky":[500,0,3.79,0],"bm":[500,1,5.18,2],"stk":[450,0,7.99,0],"prk":[500,0,3.49,0],"slm":[240,1,3.58,2],"cod":[250,0,3.79,0],"prw":[200,0,2.99,0],"ham":[125,0,1.99,0],"bac":[300,0,2.49,0],"tun":[102,0,0.69,0],"yog":[500,0,1.19,0],"sky":[350,1,1.39,0],"cot":[300,0,0.99,0],"mlk":[1136,0,1.2,0],"chd":[400,0,2.99,0],"moz":[125,1,1.09,2],"fet":[200,0,1.49,0],"hum":[200,0,0.99,0],"pes":[190,1,0.85,2],"cre":[200,1,0.94,2],"gno":[500,0,0.99,0],"oat":[1000,0,0.95,0],"ric":[1000,0,0.99,0],"pst":[500,1,0.72,2],"ndl":[250,1,0.89,2],"cou":[500,0,0.89,0],"len":[500,0,1.15,0],"kid":[240,0,0.45,0],"chk":[240,0,0.45,0],"bkb":[420,1,0.27,2],"psa":[500,0,0.55,0],"tom":[400,0,0.45,0],"coc":[400,0,0.95,0],"cur":[200,1,2.19,2],"soy":[150,0,0.69,0],"sls":[300,0,0.99,0],"may":[500,1,0.95,2],"oil":[1000,1,5.99,2],"pb":[340,0,1.49,0],"hon":[340,0,1.19,0],"swc":[260,0,0.65,0],"bbq":[500,0,0.95,0],"alm":[200,1,1.95,2],"pot":[1250,1,1.69,2],"swp":[1000,1,1.19,1],"brc":[350,0,0.82,0],"spi":[250,0,1.09,0],"mus":[250,1,0.99,1],"sld":[100,0,0.79,0],"tmt":[250,0,0.89,0],"cuc":[300,0,0.89,2],"veg":[1000,1,1.49,2],"sfv":[320,0,1.15,0],"ber":[500,0,2.15,0],"egg":[12,1,2.79,2],"brd":[20,0,0.85,0],"wrp":[8,1,1.09,0],"bun":[6,1,0.95,0],"bgl":[5,0,0.99,0],"pit":[6,0,0.59,0],"pep":[3,0,1.49,0],"oni":[6,0,0.79,1],"ban":[5,0,0.85,0],"avo":[1,1,0.88,2],"app":[6,1,1.39,1],"lem":[6,0,1.19,1],"gar":[10,0,0.25,0],"pbr":[3,1,2.49,0],"stw":[600,1,7.59,2],"cbf":[340,0,2.99,0],"pmn":[500,0,2.99,0],"pfl":[450,0,3.99,0],"chz":[120,1,0.98,2],"gam":[750,0,4.49,0],"phm":[80,0,1.99,0],"lmb":[500,0,5.49,0],"trt":[220,0,3.99,0],"bas":[500,0,3.99,0],"tns":[250,0,3.49,0],"sfm":[400,0,2.99,0],"tof":[396,1,2.29,1],"stf":[200,0,1.99,0],"vmn":[500,0,2.29,0],"hal":[225,0,2.19,0],"crm":[300,0,1.35,0],"crf":[300,0,1.09,0],"msc":[250,0,1.45,0],"par":[200,0,3.29,0],"but":[250,1,1.98,2],"pas":[320,0,1.25,0],"sdr":[180,0,1.49,0],"arb":[500,0,1.25,0],"bul":[500,0,1.19,0],"puy":[250,0,1.29,0],"blk":[240,0,0.55,0],"can":[240,0,0.49,0],"mxb":[240,0,0.59,0],"ref":[435,0,0.89,0],"flr":[1500,0,0.69,0],"crn":[500,0,1.1,0],"sug":[1000,0,1.09,0],"swt":[500,0,1.29,0],"ter":[150,0,1.29,0],"sri":[450,0,1.99,0],"ket":[560,1,0.99,2],"dij":[200,0,0.75,0],"chp":[100,0,1.79,0],"pur":[13,0,0.65,0],"cas":[200,1,1.95,2],"pnt":[200,0,0.89,0],"pin":[100,0,2.49,0],"ses":[100,0,1.19,0],"olv":[160,0,0.99,0],"rai":[500,0,1.25,0],"art":[240,0,1.99,0],"rpp":[290,0,1.49,0],"crb":[150,0,0.85,0],"nan":[2,0,0.85,0],"lee":[500,0,1.19,0],"cgt":[500,1,1.45,2],"aub":[300,0,0.89,0],"car":[1000,0,0.69,0],"cel":[350,0,0.75,0],"cau":[600,0,1.09,0],"swd":[600,0,0.79,0],"clc":[600,0,1.29,0],"kal":[200,0,0.99,0],"grb":[220,1,1.61,2],"spr":[100,0,0.59,0],"cab":[900,0,0.89,0],"bsq":[1000,0,1.29,0],"bsp":[500,0,1.09,0],"pkc":[250,0,0.99,0],"gin":[125,0,0.55,0],"chl":[3,0,0.59,0],"lim":[4,0,0.99,0],"orn":[4,1,1.89,1],"pea":[1000,0,1.35,0]};
+const price=k=>P.price[k]??PK[k]?.[2]??.75; // seasonings have no pack size: one jar or box
+const packs=(k,q)=>PK[k]?Math.ceil(q/PK[k][0]-1e-9):1;
+const cost=(k,q)=>q>0?r2(packs(k,q)*price(k)):0;
+const guess=k=>P.price[k]==null&&!PK[k]?.[3];
+const gbp=x=>'£'+x.toFixed(2);
 const size=k=>PK[k][0]+(I[k].u?' '+I[k].u:'')+(PK[k][1]?'':'*');
-const buy=(k,t)=>{if(!PK[k])return'';const m=Math.ceil(t/PK[k][0]-1e-9),l=r2(m*PK[k][0]-t);return`<small>Buy ${m} × ${size(k)}${l?', '+l+(I[k].u?' '+I[k].u:'')+' spare':''}</small>`};
+const buy=(k,t)=>{if(!PK[k])return'';const m=packs(k,t),l=r2(m*PK[k][0]-t);return`<small>Buy ${m} × ${size(k)}${l?', '+l+(I[k].u?' '+I[k].u:'')+' spare':''}</small>`};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const r2=x=>Math.round(x*100)/100;
@@ -377,12 +383,13 @@ const today=iso(new Date()),nowIx=(new Date().getDay()+6)%7,thisWeek=addDays(tod
 // one entry per week keyed by its Monday; plan is keyed "day-slot"
 let weeks={},cup={},keep={},P={},shop={},cur=thisWeek;
 // paid marks slots already bought; loose counts bought portions that are not in a slot
-let sel,plan,paid,loose,lock,ate,auto,extra;
+// spent is what the shops finished for that week came to
+let sel,plan,paid,loose,lock,ate,auto,extra,spent;
 let view='',tab='All',kind='All',sort='',quick=false,query='',shown=48,slot='',dayIx=nowIx,hideGot=false,early=false,ahead=2,times=1,draft=null;
 const MINE=183,OWN=10000; // recipes from 183 are the personal set; ones written in the app start at 10000
-const fresh=()=>({kcal:0,train:0,prot:0,days:[0,0,0,0,0,0,0],goal:'hold',batch:true,weight:{},own:[],quick:[]});
-const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};plan=o.plan||{};paid=o.paid||{};loose=o.loose||{};lock=o.lock||{};ate=o.ate||{};auto=o.auto||{};extra=o.extra||[]};
-const store=()=>{const o={sel,plan,paid,loose,lock,ate,auto,extra};if([sel,plan,extra].some(x=>Object.keys(x).length))weeks[cur]=o;else delete weeks[cur]};
+const fresh=()=>({kcal:0,train:0,prot:0,budget:0,price:{},days:[0,0,0,0,0,0,0],goal:'hold',batch:true,weight:{},own:[],quick:[]});
+const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};plan=o.plan||{};paid=o.paid||{};loose=o.loose||{};lock=o.lock||{};ate=o.ate||{};auto=o.auto||{};extra=o.extra||[];spent=o.spent||0};
+const store=()=>{const o={sel,plan,paid,loose,lock,ate,auto,extra,spent};if(spent||[sel,plan,extra].some(x=>Object.keys(x).length))weeks[cur]=o;else delete weeks[cur]};
 function save(){store();push();
  try{localStorage.setItem('meals',JSON.stringify({weeks,cup,shop}));localStorage.setItem('keep',JSON.stringify(keep));localStorage.setItem('profile',JSON.stringify(P))}
  catch(e){if(!synced)say('Could not save. Browser storage may be full or blocked.',false)}}
@@ -396,14 +403,15 @@ function own(o){
 function open(v){
  R.length=Math.min(R.length,OWN);
  P={...fresh(),...obj(v.P)};
- for(const k of['kcal','train','prot'])P[k]=num(P[k]);
+ for(const k of['kcal','train','prot','budget'])P[k]=num(P[k]);
+ P.price=Object.fromEntries(Object.entries(obj(P.price)).filter(([k,x])=>Object.hasOwn(I,k)&&+x>0).map(([k,x])=>[k,+x]));
  P.days=D.map((_,a)=>P.days?.[a]?1:0);
  P.own=(Array.isArray(P.own)?P.own:[]).filter(o=>o&&Number.isInteger(o.id)&&o.id>=OWN&&o.id<OWN+5000&&o.n);P.own.forEach(own);
  P.quick=(Array.isArray(P.quick)?P.quick:[]).map(x=>({n:String(x.n),c:num(x.c),p:num(x.p)})).slice(0,8);
  P.weight=Object.fromEntries(Object.entries(obj(P.weight)).filter(([d,w])=>/^\d{4}-\d\d-\d\d$/.test(d)&&+w>0).map(([d,w])=>[d,+w]));
  cup={};for(const[k,q]of Object.entries(obj(v.cup)))if(Object.hasOwn(I,k)&&+q>0)cup[k]=+q;
  keep={};for(const i in obj(v.keep))if(R[i])keep[i]=1;
- const s=obj(v.shop);shop={days:null,got:{},items:(Array.isArray(s.items)?s.items:[]).map(x=>({n:String(x.n),got:!!x.got})),last:s.last&&obj(s.last.m)==s.last.m?{m:s.last.m,d:obj(s.last.d)}:null};
+ const s=obj(v.shop);shop={days:null,got:{},items:(Array.isArray(s.items)?s.items:[]).map(x=>({n:String(x.n),got:!!x.got})),last:s.last&&obj(s.last.m)==s.last.m?{m:s.last.m,d:obj(s.last.d),s:obj(s.last.s)}:null};
  for(const[k,q]of Object.entries(obj(s.got)))if(Object.hasOwn(I,k)&&+q>0)shop.got[k]=+q;
  if(Array.isArray(s.days)){shop.days=s.days.filter(x=>/^x?\d{4}-\d\d-\d\d$/.test(x)&&(x[0]=='x'?x.slice(1)>=thisWeek:x>=today));if(s.days.length&&!shop.days.length)shop.days=null}
  weeks={};
@@ -419,7 +427,7 @@ function open(v){
   for(const i in ok.loose)if(!(ok.loose[i]>0))delete ok.loose[i];  ok.extra=(Array.isArray(o.extra)?o.extra:[]).map(x=>({d:+x.d||0,n:String(x.n),c:num(x.c),p:num(x.p)}));
   // "already have" ticks from before there was a cupboard move into it
   for(const k in obj(o.have))if(Object.hasOwn(I,k)){const t=Object.entries(ok.sel).reduce((s,[i,n])=>s+R[i].ing.reduce((a,[x,q])=>a+(x==k?q*n:0),0),0);cup[k]=Math.max(cup[k]||0,t||1)}
-  weeks[w]=ok;
+  ok.spent=num(o.spent);weeks[w]=ok;
  }
  load(openWeek());
 }
@@ -498,18 +506,25 @@ function trip(){
  return{l,tot,on,ticked:k=>shop.got[k]>=needed(k,tot[k])};
 }
 const needed=(k,t)=>{const h=cup[k]||0;return I[k].a=='S'?(h?0:t):Math.max(0,r2(t-h))};
+const priceOf=tot=>r2(Object.entries(tot).reduce((s,[k,t])=>s+cost(k,needed(k,t)),0));
+// what the open week still needs buying, by ingredient
+const weekTot=()=>{store();const t={};for(const x of pending())if(x.w==cur)addTo(t,x.i,x.n);return t};
+const addTo=(t,i,n=1)=>{for(const[k,q]of R[i].ing)t[k]=r2((t[k]||0)+q*n);return t};
 // finishing a shop uses up cupboard stock; spare packs of cupboard and freezer food go back in
-function finish(){const{l,tot}=trip(),d={},m={};
+function finish(){const{l,tot}=trip(),d={},m={},s={},bill=priceOf(tot),n=l.reduce((a,x)=>a+x.n,0);
  for(const[k,t]of Object.entries(tot)){const h=cup[k]||0;if(I[k].a=='S')continue;
   const need=Math.max(0,t-h),bought=need&&PK[k]&&'CZ'.includes(I[k].a)?Math.ceil(need/PK[k][0]-1e-9)*PK[k][0]:need;
   setCup(k,h+bought-t);d[k]=r2((cup[k]||0)-h)}
- for(const{w,k,i,n}of l){const o=weeks[w];if(k)o.paid[k]=1;else o.loose[i]=(o.loose[i]||0)+n;m[w]=m[w]||{};m[w][i]=(m[w][i]||0)+n}
- shop={days:null,got:{},items:shop.items.filter(x=>!x.got),last:{m,d}};
- return l.reduce((s,x)=>s+x.n,0)}
+ for(const{w,k,i,n}of l){const o=weeks[w];if(k)o.paid[k]=1;else o.loose[i]=(o.loose[i]||0)+n;m[w]=m[w]||{};m[w][i]=(m[w][i]||0)+n;s[w]=(s[w]||0)+n}
+ // a shop covering several weeks is shared between them by number of meals
+ for(const w in s){s[w]=r2(bill*s[w]/n);weeks[w].spent=r2((weeks[w].spent||0)+s[w])}
+ shop={days:null,got:{},items:shop.items.filter(x=>!x.got),last:{m,d,s}};
+ return n}
 // puts the last shop back on the list, even if its meals have moved to other days since
 function reopen(){const{m,d}=shop.last;for(const k in d)if(Object.hasOwn(I,k))setCup(k,(cup[k]||0)-d[k]);
  for(const w in m){const o=weeks[w];if(!o)continue;for(const i in m[w]){let n=m[w][i];const a=Math.min(n,o.loose[i]||0);if(a&&!(o.loose[i]-=a))delete o.loose[i];n-=a;
-  for(const k of Object.keys(o.plan).sort().reverse())if(n&&o.plan[k]==i&&o.paid[k]){delete o.paid[k];n--}}}
+  for(const k of Object.keys(o.plan).sort().reverse())if(n&&o.plan[k]==i&&o.paid[k]){delete o.paid[k];n--}}
+  o.spent=Math.max(0,r2((o.spent||0)-(shop.last.s[w]||0)))}
  shop.last=null}
 // drop one portion that is not in a slot; if it was bought, its cupboard food stays in the cupboard
 function drop(i){if(!sel[i])return;if(!--sel[i])delete sel[i];
@@ -564,12 +579,13 @@ const eaten=a=>{let c=0,p=0;S.forEach((_,j)=>{const k=a+'-'+j,r=R[plan[k]];if(r&
 const put=(key,i)=>{if(!(sel[i]>used(i))){addOne(i);auto[key]=1}place(key,i)};
 const firstDay=()=>cur==thisWeek?nowIx:0;
 // tries random days and keeps the one closest to target, favouring meals already added, leftovers and ingredients already being bought
-function fillDay(a){
+// thrift is how many points each extra pound costs a day
+function fillDay(a,thrift=0){
  const free=S.map((_,j)=>j).filter(j=>plan[a+'-'+j]==null),base=planned(a),T=target(a);
  const pool=j=>R.filter(r=>r.t==S[j]&&(visible(r)||sel[r.i]>used(r.i)));
  const pools=Object.fromEntries(free.map(j=>[j,pool(j)])),basket=new Set(Object.keys(sel).flatMap(i=>R[i].ing.map(x=>x[0])));
  const count={};Object.values(plan).forEach(i=>count[i]=(count[i]||0)+1);
- let best=null,low=Infinity;
+ const tot=thrift&&weekTot(),was=thrift&&priceOf(tot);let best=null,low=Infinity;
  for(let n=0;n<400;n++){
   const pick=[];let c=base.c,p=base.p,s=Math.random()*.4;
   for(const j of free){
@@ -578,6 +594,7 @@ function fillDay(a){
    c+=r.c;p+=r.p;
    const again=plan[(a-1)+'-'+j]==r.i,left=P.batch&&j==2&&again&&keeps(r)>0&&plan[(a-2)+'-'+j]!=r.i;
    s+=left?-1.2:(count[r.i]||0)*.5+(again?1.2:0);
+   if(thrift&&count[r.i]>3)s+=100; // the cheapest week is the same meals daily, so stop at four
    if(pick.some(x=>x[1]==r.i))s+=2;
    if(sel[r.i]>used(r.i))s-=3;
    s+=r.ing.filter(([k])=>'VMFB'.includes(I[k].a)&&!basket.has(k)).length*.06;
@@ -585,17 +602,43 @@ function fillDay(a){
   }
   if(T)s+=Math.abs(c-T)/T*(c>T?16:11);
   if(P.prot)s+=Math.max(0,P.prot-p)/P.prot*9;
+  if(thrift&&s<low){const t={...tot};for(const[,i]of pick)if(!(sel[i]>used(i)))addTo(t,i);s+=Math.max(0,priceOf(t)-was)*thrift}
   if(s<low){low=s;best=pick}
  }
  best?.forEach(([j,i])=>put(a+'-'+j,i));
 }
 // empties slots for replanning; meals the planner added leave the list, meals you added wait to be placed again
 const empty=a=>S.forEach((_,j)=>{const k=a+'-'+j;if(plan[k]!=null&&!lock[k]&&!ate[k]&&!paid[k]){const i=plan[k],mine=auto[k];unslot(k);if(mine)drop(i)}});
+// swaps the planner's own meals for cheaper ones until the week costs no more than left, keeping each day near its targets
+function cheapen(days,left){
+ const t=weekTot();let now=priceOf(t),moved=true;
+ const near=(a,c,p,x)=>{const T=target(a);return(!T||x.c>=Math.min(c,T*.9)&&x.c<=Math.max(c,T*1.08))&&(!P.prot||x.p>=Math.min(p,P.prot*.9))};
+ while(moved&&now>left){moved=false;
+  for(const a of days)for(const[j,type]of S.entries()){
+   const k=a+'-'+j,old=plan[k];if(!auto[k]||lock[k]||ate[k]||paid[k]||now<=left)continue;
+   const d=planned(a),o=R[old],base=addTo({...t},old,-1);let win=null,low=now-.01;
+   for(const r of R){if(!r||r.t!=type||r.i==old||!visible(r)||used(r.i)>3||!near(a,d.c,d.p,{c:d.c-o.c+r.c,p:d.p-o.p+r.p}))continue;
+    const c=priceOf(addTo({...base},r.i));if(c<low){low=c;win=r.i}}
+   if(win==null)continue;
+   unslot(k);drop(old);put(k,win);addTo(t,old,-1);addTo(t,win);now=low;moved=true}}
+}
+// with a budget, tries several weeks, making each cheaper if it is over, and keeps the cheapest if none fits
+function planDays(days,done){
+ days.forEach(empty);
+ if(!P.budget){days.forEach(a=>fillDay(a));return say(done)}
+ const start=JSON.stringify([sel,plan,paid,loose,lock,ate,auto]),use=x=>{[sel,plan,paid,loose,lock,ate,auto]=JSON.parse(x)},left=P.budget-spent;
+ let best=start,low=Infinity;
+ for(const thrift of[0,0,.3,.3,.6,.6,1.2,1.2,3,3,3,3]){use(start);days.forEach(a=>fillDay(a,thrift));cheapen(days,left);const c=priceOf(weekTot());if(c<low){low=c;best=JSON.stringify([sel,plan,paid,loose,lock,ate,auto])}if(c<=left)break}
+ use(best);const all=low+spent;
+ say(all<=P.budget?`${done} About ${gbp(all)} of your ${gbp(P.budget)} budget.`:`${done} The cheapest I found is about ${gbp(all)}, over your ${gbp(P.budget)} budget.`);
+}
 function swap(key){
  const[a,j]=key.split('-'),old=plan[key],was=R[old],day=planned(a),T=target(a),want=T?Math.max(0,T-(day.c-was.c)):was.c;
- const l=R.filter(r=>r.t==S[j]&&visible(r)&&r.i!=old).sort((x,y)=>Math.abs(x.c-want)-Math.abs(y.c-want)).slice(0,4);
+ const l=R.filter(r=>r.t==S[j]&&visible(r)&&r.i!=old).sort((x,y)=>Math.abs(x.c-want)-Math.abs(y.c-want)).slice(0,P.budget?10:4);
  if(!l.length)return say('No other meals of this type. Keep some old recipes or add your own.',false);
- unslot(key);drop(old);const r=l[Math.floor(Math.random()*l.length)];put(key,r.i);say(`Swapped for ${r.n}.`);
+ unslot(key);drop(old);
+ let from=l;if(P.budget){const t=weekTot(),c=new Map(l.map(r=>[r,priceOf(addTo({...t},r.i))])),fit=l.filter(r=>c.get(r)<=P.budget-spent);from=fit.length?fit.slice(0,4):[l.reduce((x,y)=>c.get(y)<c.get(x)?y:x)]}
+ const r=from[Math.floor(Math.random()*from.length)];put(key,r.i);say(`Swapped for ${r.n}.`);
 }
 
 /* ---------- weight ---------- */
@@ -715,7 +758,7 @@ const key4=()=>`<div class="key">${[...TYPES,'Extra'].map(t=>`<span><i class="do
 const V={};
 V.plan=()=>{
  notes=schedule().note;const left=waiting(),past=a=>addDays(cur,a)<today,hid=cur==thisWeek&&!early?D.filter((_,a)=>past(a)).length:0;
- return`<div class="top">${weekbar()}<div class="row">${Object.keys(weeks[addDays(cur,-7)]?.plan||{}).length?'<button data-copy>Copy last week</button>':''}${Object.keys(sel).length?'<button class="plain bad" data-clear>Clear</button>':''}<button class="primary" data-auto>Plan my week</button></div></div>${nudge()}
+ return`<div class="top">${weekbar()}<div class="row">${Object.keys(weeks[addDays(cur,-7)]?.plan||{}).length?'<button data-copy>Copy last week</button>':''}${Object.keys(sel).length?'<button class="plain bad" data-clear>Clear</button>':''}<button class="primary" data-auto>Plan my week</button></div></div>${nudge()}${P.budget?(x=>`<p style="margin:0 0 14px">About ${gbp(x)} of your ${gbp(P.budget)} weekly budget, ${over(P.budget-x)}. <button class="link" style="display:inline;text-decoration:underline" data-view="list">Change budget</button></p>`)(priceOf(weekTot())+spent):''}
  ${left.length?`<div class="tray"><b>Still to plan</b>${left.map(i=>`<span draggable="true" data-tray="${i}">${tile(R[i])}${R[i].n} × ${sel[i]-used(i)}</span>`).join('')}<button class="plain" data-trim>Remove these</button></div>`:''}
  <div class="week"><div class="whead"><b></b>${S.map(t=>`<span><i class="dot" style="--f:var(--${t})"></i>${t}</span>`).join('')}</div>
  ${D.map((_,a)=>{if(a<hid)return'';const T=target(a),c=total(a,'c'),p=total(a,'p'),d=addDays(cur,a);return`<div class="wrow${d==today?' now':''}"><div class="dcell"><div class="num">${dayName(a)}<span class="acts">${past(a)?'':`<button class="ico plain" data-reroll="${a}" aria-label="Replan ${D[a]}" title="Replan this day">${ic('redo')}</button>`}${clearable(a).length?`<button class="ico plain" data-clearday="${a}" aria-label="Clear ${D[a]}" title="Clear this day">${ic('x')}</button>`:''}</span></div>${stack(a,'c',T)}<small><b>${fmt(c)}</b>${T?' of '+fmt(T):''} kcal<br><b>${fmt(p)}</b>${P.prot?' of '+P.prot:''} g protein${dayTag(a)?'<br>'+dayTag(a):''}</small></div>${S.map((_,j)=>cell(a,j)).join('')}</div>`}).join('')}</div>
@@ -756,18 +799,25 @@ function picker(){
  return`<div class="pick">${Array.from({length:ahead},(_,k)=>{const w=addDays(thisWeek,7*k),x='x'+w,us=unitsOf(w);
   return`<div role="group" aria-label="${title(w)}"><button class="wk" data-pickw="${w}" aria-pressed="${us.every(u=>s.has(u))}">${title(w)}</button><div class="seven">${D.map((d,a)=>{const u=addDays(w,a),c=n(u),o=weeks[w],b=!c&&o&&Object.keys(o.paid).some(k=>k[0]==a);return`<button data-pick="${u}" aria-pressed="${s.has(u)&&!b}"${u<today||b?' disabled':''} aria-label="${dayOf(u)}, ${b?'bought':c+' to buy'}">${d}<span class="num">${+u.slice(8)}</span><small>${b?ic('check'):c||'–'}</small></button>`}).join('')}</div>${n(x)?`<button class="loose" data-pick="${x}" aria-pressed="${s.has(x)}">No day yet: ${n(x)}</button>`:''}</div>`}).join('')}</div>`;
 }
+const over=x=>x<0?`<b class="bad">${gbp(-x)} over</b>`:`${gbp(x)} left`;
+function budget(l,bill){
+ const ws=[...new Set(l.map(x=>x.w))].sort(),had=ws.reduce((s,w)=>s+(weeks[w].spent||0),0),cap=P.budget*Math.max(1,ws.length),sum=bill+had,w=ws[0]||openWeek();
+ return`<section class="budget"><h3>Budget</h3><form class="in" id="fb"><label>£ a week<input class="n" id="bg" type="number" min="0" max="2000" step="any" inputmode="decimal" value="${P.budget||''}" placeholder="None"></label><button>Save</button></form>
+ ${P.budget?`<p><b>About ${gbp(sum)}</b> of ${gbp(cap)}${ws.length>1?` for ${ws.length} weeks`:''}, ${over(cap-sum)}${had?`. Includes ${gbp(had)} already bought`:''}</p><div class="stack"><i style="width:${Math.min(100,sum/cap*100)}%${sum>cap?';background:var(--bad)':''}"></i></div><div class="row"><button data-fit="${w}">Plan ${title(w).replace(/^[TNW]/,c=>c.toLowerCase())} to budget</button></div><p>This replaces planned meals in that week. Locked, bought and eaten meals stay.</p>`:'<p>Set a weekly budget and the planner picks meals that fit it.</p>'}</section>`;
+}
 V.list=()=>{
  const{l,tot,on,ticked}=trip(),ks=Object.keys(tot).filter(k=>needed(k,tot[k])),home=Object.keys(tot).filter(k=>!needed(k,tot[k])),other=shop.items;
  const count=ks.length+other.length,have=ks.filter(ticked).length+other.filter(x=>x.got).length,days=[...new Set(l.map(x=>x.u))].sort(),dated=days.filter(u=>u[0]!='x');
  const long=dated.length&&dated[dated.length-1]>addDays(dated[0],4),meals={};l.forEach(x=>meals[x.i]=(meals[x.i]||0)+x.n);
- const line=k=>{const q=needed(k,tot[k]),t=[...on[k]].sort().map(dayOf);return`<div class="it"><label><input type="checkbox" data-got="${k}"${ticked(k)?' checked':''}><span>${I[k].n}${buy(k,q)}${days.length>1&&I[k].a!='S'?`<small>For ${t.slice(0,4).join(', ')}${t.length>4?` and ${t.length-4} more`:''}</small>`:''}${q<tot[k]?`<small>${amt(k,tot[k]-q)} from your cupboard</small>`:''}</span><b>${amt(k,q)}</b></label><button class="ico" data-have="${k}" aria-label="I have ${I[k].n} in the cupboard" title="Already in my cupboard">${ic('x')}</button></div>`};
- return`<div class="top"><div><h2>Shopping</h2><p>Choose the days to shop for. The small number is meals still to buy.</p></div></div><div class="shop"><aside>${picker()}<div class="row"><button data-ahead>Show more weeks</button>${shop.last?'<button class="plain" data-undoshop>Reopen last shop</button>':''}</div>
+ const line=k=>{const q=needed(k,tot[k]),t=[...on[k]].sort().map(dayOf);return`<div class="it"><label><input type="checkbox" data-got="${k}"${ticked(k)?' checked':''}><span>${I[k].n}${buy(k,q)}${days.length>1&&I[k].a!='S'?`<small>For ${t.slice(0,4).join(', ')}${t.length>4?` and ${t.length-4} more`:''}</small>`:''}${q<tot[k]?`<small>${amt(k,tot[k]-q)} from your cupboard</small>`:''}</span><b>${amt(k,q)}<small>${guess(k)?'~':''}${gbp(cost(k,q))}</small></b></label><button class="ico" data-have="${k}" aria-label="I have ${I[k].n} in the cupboard" title="Already in my cupboard">${ic('x')}</button></div>`};
+ return`<div class="top"><div><h2>Shopping</h2><p>Choose the days to shop for. The small number is meals still to buy.</p></div></div><div class="shop"><aside>${budget(l,priceOf(tot))}${picker()}<div class="row"><button data-ahead>Show more weeks</button>${shop.last?'<button class="plain" data-undoshop>Reopen last shop</button>':''}</div>
  ${l.length?`<details><summary>Meals in this shop (${l.reduce((a,x)=>a+x.n,0)})</summary><ul class="list">${Object.entries(meals).map(([i,n])=>`<li>${tile(R[i],'t56')}<div><button class="link" data-open="${i}">${R[i].n}</button></div><b>× ${n}</b></li>`).join('')}</ul></details>`:''}</aside><div>
- ${count?`<div class="basket"><h3>${have} of ${count} in the basket</h3><div class="stack"><i style="width:${have/count*100}%"></i></div></div>`:`<div class="note">${pending().length?'Nothing to buy for these days.':'Plan some meals and their ingredients appear here.'}</div>`}
+ ${count?`<div class="basket"><h3>${have} of ${count} in the basket<small>About ${gbp(priceOf(tot))}${other.length?', without your other items':''}</small></h3><div class="stack"><i style="width:${have/count*100}%"></i></div></div>`:`<div class="note">${pending().length?'Nothing to buy for these days.':'Plan some meals and their ingredients appear here.'}</div>`}
  <form class="in" id="fi"><input class="w" id="in" placeholder="Add something else, like kitchen roll" aria-label="Add another item" maxlength="60" required><button>Add</button></form>
  ${count?`<div class="row"><label class="chk"><input type="checkbox" id="hideGot"${hideGot?' checked':''}>Hide ticked</label><button class="plain" data-copylist>Copy list</button></div>`:''}${long?'<p>These days are spread out. Freeze fresh food for the later ones, or buy it nearer the time.</p>':''}
  <div class="aisles${hideGot?' hide':''}">${Object.keys(AISLES).map(a=>{const l=ks.filter(k=>I[k].a==a);return l.length?`<section><h3>${AISLES[a]}</h3>${l.map(line).join('')}</section>`:''}).join('')}${other.length?`<section><h3>Other</h3>${other.map((x,n)=>`<div class="it"><label><input type="checkbox" data-item="${n}"${x.got?' checked':''}><span>${esc(x.n)}</span></label><button class="ico" data-itemrm="${n}" aria-label="Remove ${esc(x.n)}">${ic('x')}</button></div>`).join('')}</section>`:''}</div>
  ${home.length?`<h3>Covered by your cupboard</h3><p>Press an item if you have run out.</p><div class="chips">${home.map(k=>`<button data-gone="${k}">${I[k].n}</button>`).join('')}</div>`:''}
+ ${ks.length?`<details><summary>Check prices</summary><p>Pack prices. Change any that differ in your shop and the app remembers them. Empty a box to go back to the original.</p><ul class="list">${ks.slice().sort((a,b)=>guess(b)-guess(a)||I[a].n.localeCompare(I[b].n)).map(k=>`<li><div>${I[k].n}<small>${PK[k]?size(k)+', ':''}${P.price[k]!=null?'your price':['my estimate','lidl.co.uk, 1 Jan 2027','Lidl price list, 2026'][PK[k]?.[3]||0]}</small></div><input type="number" min="0" max="200" step="any" inputmode="decimal" style="width:92px" data-price="${k}" value="${price(k).toFixed(2)}" aria-label="Price of ${I[k].n} in pounds"></li>`).join('')}</ul></details>`:''}
  ${l.length?'<div class="final"><button class="primary" data-done>Shop done for these days</button></div>':''}</div></div>`;
 };
 V.prep=()=>{
@@ -797,12 +847,12 @@ V.set=()=>`<div class="top"><h2>Settings</h2></div><div class="sets">
  <section><h3>Export for Claude</h3><div><p>A text file to attach to a Claude chat. It lists your targets, weight, planned and eaten meals, extras, cupboard, shopping list and recipes.</p><div class="row"><button class="primary" data-textfile>Export data</button><button data-textcopy>Copy as text</button></div></div></section>
  <section><h3>Backup</h3><div><p data-sync>${syncMsg}</p><p>A backup can be opened again in this app. Opening one replaces what is here.</p><div class="row"><button data-export>Save backup file</button><button data-copyall>Copy backup</button></div><form class="in" id="fp"><input class="w" id="pt" placeholder="Paste a copied backup" aria-label="Paste a copied backup" required><button>Open</button></form><label>Or open a backup file<br><input type="file" id="imp" accept=".json,application/json" style="margin-top:6px"></label></div></section>
  <section><h3>Delete data</h3><div><p>Removes your plans, cupboard, recipes, targets and weight${synced?' from every synced device':' from this browser'}.</p><button class="bad" data-askwipe>Delete all my data</button></div></section>
- <section><h3>About</h3><div><p>Figures are per portion and estimated. * marks a pack size I have assumed. Brand names come from Lidl listings and ranges vary by store. Plates are drawings of the ingredients, not photos. 82 of the old dinners are Lidl versions of ideas from <a href="https://www.bbcgoodfood.com/recipes/collection/high-protein-dinner-recipes">BBC Good Food’s high-protein dinners</a>.</p></div></section></div>`;
+ <section><h3>About</h3><div><p>Figures are per portion and estimated. * marks a pack size I have assumed. Lidl only publishes some prices, so ~ marks a price I have estimated. The rest come from lidl.co.uk on 1 January 2027 and price lists Lidl published for its Northern Ireland shops in 2026, without Lidl Plus discounts. Brand names come from Lidl listings and ranges vary by store. Plates are drawings of the ingredients, not photos. 82 of the old dinners are Lidl versions of ideas from <a href="https://www.bbcgoodfood.com/recipes/collection/high-protein-dinner-recipes">BBC Good Food’s high-protein dinners</a>.</p></div></section></div>`;
 // everything worth telling Claude, as plain text
 function report(){
  store();const name=r=>r.src?r.src.n:r.n,day=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),o=[],add=(...x)=>o.push(...x),head=t=>add('',t.toUpperCase());
  add('MEAL PLANNER EXPORT',`Exported ${day(today)}. Weeks start on Monday. Calories and protein are estimates per portion.`,'"Eaten" means I ticked the meal. "Not ticked" means a past meal that was planned but not ticked, so I may not have eaten it.');
- head('Targets');add(`Rest day: ${P.kcal?P.kcal+' kcal':'not set'}`,`Training day: ${P.train?P.train+' kcal':'same as rest day'}`,`Protein: ${P.prot?P.prot+' g a day':'not set'}`,`Goal: ${{hold:'hold weight',lose:'lose weight',gain:'gain weight'}[P.goal]||'not set'}`,`Training days: ${D.filter((_,a)=>P.days[a]).join(', ')||'none set'}`);
+ head('Targets');add(`Rest day: ${P.kcal?P.kcal+' kcal':'not set'}`,`Training day: ${P.train?P.train+' kcal':'same as rest day'}`,`Protein: ${P.prot?P.prot+' g a day':'not set'}`,`Food budget: ${P.budget?gbp(P.budget)+' a week':'not set'}`,`Goal: ${{hold:'hold weight',lose:'lose weight',gain:'gain weight'}[P.goal]||'not set'}`,`Training days: ${D.filter((_,a)=>P.days[a]).join(', ')||'none set'}`);
  head('Morning weight');const ws=Object.keys(P.weight).sort(),av=avg7(today);if(av!=null)add(`Current 7-day average: ${av.toFixed(1)} kg`);add(...(ws.length?ws.map(d=>`${d}: ${P.weight[d]} kg`):['None logged']));
  head('Weeks');const ks=Object.keys(weeks).sort();if(!ks.length)add('Nothing planned');
  for(const w of ks){const x=weeks[w];add('',`Week of ${day(w)}`);
@@ -901,14 +951,15 @@ const A={
  swap,lock:v=>{if(lock[v])delete lock[v];else lock[v]=1},
  repeat:v=>{const[a,j]=pair(v);put((a+1)+'-'+j,plan[v]);say(`Repeated on ${D[a+1]}. One more portion is on your list.`)},
  browse:v=>{go('meals');tab=v;kind='All';query='';quick=false},
- auto:()=>{const a0=firstDay();for(let a=a0;a<7;a++)empty(a);for(let a=a0;a<7;a++)fillDay(a);say('Week planned.')},
- reroll:v=>{empty(v);fillDay(+v);say(`${D[v]} replanned.`)},
+ auto:()=>planDays(D.map((_,a)=>a).slice(firstDay()),'Week planned.'),
+ fit:v=>{store();load(v);dayIx=firstDay();A.auto()},
+ reroll:v=>planDays([+v],`${D[v]} replanned.`),
  copy:()=>{let n=0;for(const[k,i]of Object.entries(weeks[addDays(cur,-7)].plan))if(plan[k]==null&&pair(k)[0]>=firstDay()&&!R[i].gone){put(k,i);n++}say(`${n} meals copied from last week.`)},
  trim:()=>{for(const i in sel)while(sel[i]>used(i))drop(i);say('Meals not in the week plan removed.')},
  clear:()=>{for(const k of Object.keys(plan))if(!paid[k]&&!ate[k])unslot(k);for(const i of Object.keys(sel))while(sel[i]>used(i)+(loose[i]||0))drop(i);say('Week cleared. Bought and eaten meals stay.')},
  clearday:v=>{const l=clearable(v);l.forEach(k=>{const i=plan[k];unslot(k);drop(i)});say(`${D[v]} cleared.${S.some((_,j)=>plan[v+'-'+j]!=null)?' Bought and eaten meals stay.':''}`)},
  done:()=>{const was=openWeek(),n=finish();load(cur);const w=openWeek();if(w!=was){load(w);view='plan';dayIx=firstDay()}scrollTo(0,0);say(`Shop saved. ${n} meal${n==1?'':'s'} bought.${w!=was?' Now planning the next week.':''}`)},
- undoshop:()=>{reopen();say('Last shop is back on the list.')}, xrm:v=>{extra.splice(+v,1);say('Removed.')},itemrm:v=>{shop.items.splice(+v,1);say('Removed.')},
+ undoshop:()=>{reopen();load(cur);say('Last shop is back on the list.')}, xrm:v=>{extra.splice(+v,1);say('Removed.')},itemrm:v=>{shop.items.splice(+v,1);say('Removed.')},
  pre:v=>{const{n,c,p}=V.pre[v];extra.push({d:dayIx,n,c,p});say(`${esc(n)} added.`)},
  copylist:()=>{const{tot:t,ticked}=trip(),l=[];for(const a in AISLES){const ks=Object.keys(t).filter(k=>I[k].a==a&&needed(k,t[k])&&!ticked(k));if(ks.length)l.push(AISLES[a],...ks.map(k=>`- ${I[k].n} ${amt(k,needed(k,t[k]))}`),'')}const o=shop.items.filter(x=>!x.got);if(o.length)l.push('Other',...o.map(x=>'- '+x.n));
   navigator.clipboard.writeText(l.join('\n')).then(()=>say('List copied.',false),()=>say('Could not copy. Your browser blocked it.',false))},
@@ -947,6 +998,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.item)shop.items[d.item].got=t.checked;
  else if(d.ate){if(t.checked)ate[d.ate]=1;else delete ate[d.ate]}
  else if(d.pref)setPref(d.pref,t.checked);
+ else if(d.price){const x=num(t.value);if(x)P.price[d.price]=x;else delete P.price[d.price]}
  else if(d.qty)setCup(d.qty,num(t.value));
  else if(t.id=='kind')kind=t.value;else if(t.id=='sort')sort=t.value;else if(t.id=='quick')quick=t.checked;else if(t.id=='hideGot')hideGot=t.checked;
  else if(t.id=='imp'){const f=t.files[0];if(f)f.text().then(restore);return}
@@ -956,6 +1008,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
 function restore(x){before=snapshot();try{const v=JSON.parse(x);if(v.app!='meal-planner')throw 0;open(v)}catch(e){return say('That is not a meal planner backup.',false)}save();render();say('Backup opened. It replaced what was here.')}
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id=='fp')return restore($('pt').value);before=snapshot();
  if(id=='fc'){const k=$('ck').value;setCup(k,I[k].a=='S'?1:(cup[k]||0)+(num($('cq').value)||(PK[k]?PK[k][0]:1)));say(`${I[k].n} added.`)}
+ if(id=='fb'){P.budget=num($('bg').value);say(P.budget?'Budget saved.':'Budget removed.')}
  if(id=='fi')shop.items.push({n:$('in').value.trim(),got:false});
  if(id=='fx'){const x={n:$('xn').value.trim(),c:num($('xc').value),p:num($('xp').value)};extra.push({d:dayIx,...x});P.quick=[x,...P.quick.filter(y=>y.n!=x.n)].slice(0,8)}
  if(id=='fw'){P.weight[$('wd').value]=num($('wk').value);say('Weight saved.')}
