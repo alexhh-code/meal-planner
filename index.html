@@ -398,7 +398,7 @@ function list(){
  const home=Object.keys(tot).filter(k=>!needed(k,tot[k]));
  const picked=ids.map(i=>`<div class="sel"><span>${R[i].n}</span><button data-less="${i}" aria-label="One less ${R[i].n}">−</button>${sel[i]}<button data-add="${i}" aria-label="One more ${R[i].n}">+</button></div>`).join('');
  const shop=done?'<div class="batch">Shop done. This week is saved. <button data-undo>Undo</button></div>':'<p><button class="primary" data-done>Shop done, plan next week</button></p>';
- $('list').innerHTML='<h2>Shopping list</h2>'+weekbar()+(n?`${done?shop:''}<div class="aisles">${aisles}</div>`+(home.length?'<h3>Covered by your cupboard (tap if you have run out)</h3><div class="home">'+home.map(k=>`<button data-gone="${k}">${I[k].n}</button>`).join('')+'</div>':'')+(done?'':shop)+`<h3>Meals in this list (${n})</h3>${picked}<button class="clear" data-clear>Clear this week</button>`:'<p>Add a meal and its ingredients appear here.</p>');
+ $('list').innerHTML='<h2>Shopping list</h2>'+weekbar()+(n?`${done?shop:''}<div class="aisles">${aisles}</div>`+(home.length?'<h3>Covered by your cupboard (tap if you have run out)</h3><div class="home">'+home.map(k=>`<button data-gone="${k}">${I[k].n}</button>`).join('')+'</div>':'')+(done?'':shop)+`<h3>Meals in this list (${n})</h3>${picked}${ids.some(i=>sel[i]>used(i))?'<button class="clear" data-trim>Remove meals not in week plan</button>':''}<button class="clear" data-clear>Clear this week</button>`:'<p>Add a meal and its ingredients appear here.</p>');
  $('wm').innerHTML=weekbar();
  $('count').textContent=n||'';
 }
@@ -540,6 +540,7 @@ document.addEventListener('click',e=>{
  if('clear'in d){sel={};got={};have={};plan={};done=false;delta={};from={}}
  if(d.choose)plan[slot]=d.choose;
  if('random'in d)randomise();
+ if('trim'in d&&confirm('Remove meals that are not in the week plan, and their ingredients?'))for(const i in sel)while(sel[i]>used(i))drop(i);
  if('empty'in d)delete plan[slot];
  const shut=d.choose||'empty'in d||'shut'in d;
  if(shut)b.closest('dialog').close();
