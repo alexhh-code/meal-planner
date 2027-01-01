@@ -467,12 +467,32 @@ function toPlan(){
  const left=ids.filter(i=>sel[i]>used(i));
  return left.length?`<p class="batch"><b>Still to plan:</b> ${left.map(i=>`${R[i].n} \u00d7 ${sel[i]-used(i)}`).join(', ')}</p>`:'<p class="batch">Every added meal is planned.</p>';
 }
+// fills breakfast, lunch, dinner and one snack from today on; replaced meals leave the shopping list
+function randomise(){
+ const first=cur==thisWeek?(new Date().getDay()+6)%7:0,keys=[];
+ for(let a=first;a<7;a++)for(let j=0;j<S.length;j++)keys.push(a+'-'+j);
+ const filled=keys.filter(k=>plan[k]!=null);
+ if(filled.length&&!confirm('Replace the meals already planned from today onward?'))return;
+ filled.forEach(k=>{drop(plan[k]);delete plan[k]});
+ const bags={};
+ keys.forEach(key=>{
+  const j=+key.split('-')[1],t=S[j];if(j==4)return;
+  // meals already added but not yet planned go first, then any meal from the main list without repeats
+  let i=Object.keys(sel).find(i=>R[i].t==t&&sel[i]>used(i));
+  if(i==null){
+   if(!bags[t]||!bags[t].length)bags[t]=R.filter(r=>r.t==t&&(r.i>=MINE||keep[r.i])).map(r=>r.i).sort(()=>Math.random()-.5);
+   i=bags[t].pop();if(i==null)return;
+   sel[i]=(sel[i]||0)+1;
+  }
+  plan[key]=String(i);
+ });
+}
 function week(){
  const{note:notes}=schedule();
  const cell=(a,j)=>{const key=a+'-'+j,v=plan[key],r=v!=null?R[v]:null,s=S[j],note=notes[key]||'';
   return`<div class="slot"><span>${s}</span><div class="box"><button class="${r?'':'empty'}" data-slot="${key}" aria-label="${D[a]} ${s}: ${r?r.n:'empty'}">${r?r.n:'+ Add'}</button>${r?`<button class="rm" data-remove="${key}" aria-label="Remove ${r.n} from ${D[a]}" title="Remove">×</button>`:''}</div>${note?`<small>${note}</small>`:''}</div>`};
  const sum=a=>{let c=0,p=0;S.forEach((s,j)=>{const v=plan[a+'-'+j];if(v!=null){c+=R[v].c;p+=R[v].p}});return`<div class="total">${c} kcal<small>${p} g protein</small></div>`};
- $('w').innerHTML='<h2>Week plan</h2>'+weekbar()+(saved?`<p class="batch" role="status">${saved}</p>`:'')+'<p>Tap a box to choose from the meals you have added. See Prep for when to cook.</p>'+toPlan()+'<div class="week">'+D.map((d,a)=>{const date=addDays(cur,a);return`<section class="day${date==today?' today':date<today?' past':''}"><h3>${d} ${+date.slice(8)}${date==today?' · Today':''}</h3>${S.map((s,j)=>cell(a,j)).join('')}${sum(a)}</section>`}).join('')+'</div>';
+ $('w').innerHTML='<h2>Week plan</h2>'+weekbar()+(saved?`<p class="batch" role="status">${saved}</p>`:'')+'<p>Tap a box to choose from the meals you have added. See Prep for when to cook.</p>'+(!done&&cur>=thisWeek?'<p><button class="primary" data-random>Randomise week</button></p>':'')+toPlan()+'<div class="week">'+D.map((d,a)=>{const date=addDays(cur,a);return`<section class="day${date==today?' today':date<today?' past':''}"><h3>${d} ${+date.slice(8)}${date==today?' · Today':''}</h3>${S.map((s,j)=>cell(a,j)).join('')}${sum(a)}</section>`}).join('')+'</div>';
 }
 function options(){
  const s=$('ps').value.trim().toLowerCase(),t=S[slot.split('-')[1]];
@@ -519,6 +539,7 @@ document.addEventListener('click',e=>{
  if(d.less){drop(d.less);let x=used(d.less);for(const k in plan)if(plan[k]==d.less&&x>(sel[d.less]||0)){delete plan[k];x--}}
  if('clear'in d){sel={};got={};have={};plan={};done=false;delta={};from={}}
  if(d.choose)plan[slot]=d.choose;
+ if('random'in d)randomise();
  if('empty'in d)delete plan[slot];
  const shut=d.choose||'empty'in d||'shut'in d;
  if(shut)b.closest('dialog').close();
