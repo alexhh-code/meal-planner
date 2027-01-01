@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB" data-ui="a"><head><meta charset="utf-8">
+<html lang="en-GB"><head><meta charset="utf-8">
 <title>Meal planner</title>
 <meta name="claude:search" content="A weekly meal planner. Pick meals, plan a week towards calorie and protein targets, shop from one list for one to four weeks, track what is in the cupboard, see when to cook ahead, and tick off what you eat. Saves and syncs between your own devices.">
 <meta name="description" content="Weekly meal planner with calorie and protein targets, a shopping list, cupboard and prep schedule.">
@@ -8,8 +8,6 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0e131b);--card:light-dark(#fff,#171e29);--ink:light-dark(#101828,#f1f4f9);--mut:light-dark(#4a5567,#a9b4c4);--line:light-dark(#dde2ea,#293343);--field:light-dark(#838c9b,#6c788b);--acc:light-dark(#1d4ed8,#8fb0ff);--on:light-dark(#fff,#0b1a3d);--tint:light-dark(#e3ebff,#1c2c50);--tink:light-dark(#1e3a8a,#cfdcff);--bad:light-dark(#b42318,#fda29b);--r:12px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-[data-ui=b]{--bg:light-dark(#f6f7f5,#0f1411);--card:light-dark(#fff,#18201b);--ink:light-dark(#14201a,#eff5f0);--mut:light-dark(#4b574f,#a8b6ac);--line:light-dark(#dbe1db,#29352d);--field:light-dark(#7f8c84,#6a7a70);--acc:light-dark(#15703a,#5fd68a);--on:light-dark(#fff,#052e16);--tint:light-dark(#dcf3e2,#163a23);--tink:light-dark(#14532d,#c3f3d2);--r:8px}
-[data-ui=c]{--bg:light-dark(#fff,#150f17);--card:light-dark(#fff,#201823);--ink:light-dark(#1d1420,#f8f1f8);--mut:light-dark(#5d5162,#baadbf);--line:light-dark(#e6dfe8,#382c3d);--field:light-dark(#8d8092,#7f7085);--acc:light-dark(#8a1c5b,#f58fc4);--on:light-dark(#fff,#3c0a26);--tint:light-dark(#f9e4f0,#46203a);--tink:light-dark(#6b1446,#ffd7ec);--r:18px}
 *{box-sizing:border-box}
 body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
@@ -54,20 +52,14 @@ main{padding:24px;min-width:0;max-width:1500px}
 .dayhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.dayhead h3{margin:0}.tag{font-size:.8rem;color:var(--mut)}
 .past{opacity:.6}.now{border-color:var(--acc);border-width:2px}
 .sum{font-size:.85rem;color:var(--mut)}.sum b{color:var(--ink)}
-/* A: one row per day */
 .agenda .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 .agenda .sum{margin-left:auto;min-width:230px}
-/* B: seven columns */
-.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start}
-.board .card{padding:8px;margin:0;display:grid;gap:8px}
 .tray{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tray [draggable]{background:var(--tint);color:var(--tink);border-radius:8px;padding:8px 12px;cursor:grab}
-/* C: one day at a time */
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0 16px}
 .strip button{padding:8px 2px;text-align:center;line-height:1.25}.strip small{display:block;color:inherit}.strip button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px 24px;margin:12px 0}.pick>div{display:grid;gap:6px;align-content:start;justify-items:start}
 .seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}.seven button{padding:5px 0;text-align:center;line-height:1.25;border-color:var(--line)}.seven b,.seven small{display:block}
 .pick>div>button{min-height:36px;padding:4px 14px;border-radius:20px}.pick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
-.single{max-width:680px}.single .slots{display:grid;gap:12px}.single .slot button{min-height:72px;font-size:1.1rem;padding:14px 16px;border-radius:14px}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:20px}.nums strong{display:block;font-size:2rem;line-height:1.15;letter-spacing:-.02em}
 .today{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
 .eat{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.eat:last-of-type{border:0}.eat input{width:24px;height:24px;min-height:0;flex:none}.eat>div{flex:1;min-width:0}.eat small{display:block;color:var(--mut)}
@@ -87,35 +79,23 @@ dialog h2{font-size:1.25rem}dialog ol{padding-left:22px}dialog ol li{padding:6px
 .opts{display:grid;gap:4px;max-height:42vh;overflow:auto;margin:8px 0}.opts button{display:flex;justify-content:space-between;gap:12px;text-align:left;border-color:var(--line)}.opts small{color:var(--mut);white-space:nowrap}
 #toast,#timers{position:fixed;left:50%;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 10px 8px 16px;display:flex;gap:12px;align-items:center;max-width:94vw}
 #toast{bottom:20px}#timers{top:60px;flex-wrap:wrap}#toast button,#timers button{background:none;color:inherit;border-color:currentColor;min-height:34px;padding:2px 12px}
-#vbar{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;background:var(--ink);color:var(--card);padding:6px 14px;font-size:.9rem}#vbar button{min-height:32px;padding:2px 12px;background:none;color:inherit;border-color:currentColor}#vbar button[aria-pressed=true]{background:var(--card);color:var(--ink)}
 details{margin-top:24px}summary{cursor:pointer;color:var(--mut)}
-/* B is denser */
-[data-ui=b] main{padding:18px;max-width:none}[data-ui=b]{font-size:14px}
-/* C: steps across the top */
-[data-ui=c] .app{display:block}
-[data-ui=c] nav{position:sticky;height:auto;flex-direction:row;align-items:center;border:0;border-bottom:1px solid var(--line);padding:10px 24px;z-index:5;gap:6px;overflow:visible}
-[data-ui=c] nav h1{padding:0 18px 0 0}[data-ui=c] nav .s2{margin-left:0;color:var(--mut)}[data-ui=c] nav .s2.first{margin-left:auto}
-[data-ui=c] nav button{flex-direction:row}[data-ui=c] nav em{margin-left:0}[data-ui=c] nav svg{display:none}
-[data-ui=c] main{max-width:1060px;margin:auto;padding:32px 24px 110px}[data-ui=c] h2{font-size:2.2rem}
-.next{display:none}[data-ui=c] .next{display:block;position:sticky;bottom:16px;margin-top:24px;text-align:right;pointer-events:none}[data-ui=c] .next button{pointer-events:auto;min-height:52px;padding:10px 28px;border-radius:26px}
-@media(max-width:1180px){.board{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(max-width:900px){.today{grid-template-columns:minmax(0,1fr)}.agenda .slots{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 @media(max-width:700px){
 .app{display:block}body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-nav,[data-ui=c] nav{position:fixed;z-index:6;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;gap:2px;border:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;z-index:6;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;gap:2px;border:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 nav h1,nav .s2{display:none!important}nav .more{display:flex}
-nav button,[data-ui=c] nav button{flex:1;flex-direction:column;gap:2px;font-size:.78rem;min-height:54px;padding:4px 2px;position:relative;justify-content:center}[data-ui=c] nav svg{display:block}
+nav button{flex:1;flex-direction:column;gap:2px;font-size:.78rem;min-height:54px;padding:4px 2px;position:relative;justify-content:center}
 nav em{position:absolute;top:2px;left:calc(50% + 10px)}
-main,[data-ui=b] main,[data-ui=c] main{padding:16px 16px 24px}[data-ui=c] h2{font-size:1.8rem}
-.grid,.board{grid-template-columns:minmax(0,1fr)}.agenda .slots{grid-template-columns:minmax(0,1fr)}.agenda .sum{margin-left:0;min-width:100%}
-.agenda .past,.board .past{display:none}.slot button{min-height:50px}
+main{padding:16px 16px 24px}
+.grid{grid-template-columns:minmax(0,1fr)}.agenda .slots{grid-template-columns:minmax(0,1fr)}.agenda .sum{margin-left:0;min-width:100%}
+.agenda .past{display:none}.slot button{min-height:50px}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding:3px;scrollbar-width:none}.chips.scroll button{flex:none}
-#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:max-content}[data-ui=c] .next{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:max-content}
 input,select,textarea{font-size:16px}}
-@media print{nav,#vbar,.next,button,form{display:none!important}.app{display:block}}
+@media print{nav,button,form{display:none!important}.app{display:block}}
 </style></head><body>
-<div id="vbar" role="group" aria-label="Compare versions"></div>
-<div class="app"><nav id="nav" aria-label="Sections"></nav><main><div id="v"></div><div class="next" id="next"></div></main></div>
+<div class="app"><nav id="nav" aria-label="Sections"></nav><main><div id="v"></div></main></div>
 <dialog id="d"></dialog>
 <div id="toast" role="status" hidden></div><div id="timers" hidden></div>
 <script>
@@ -344,12 +324,12 @@ const today=iso(new Date()),nowIx=(new Date().getDay()+6)%7,thisWeek=addDays(tod
 let weeks={},cup={},keep={},P={},shop={},cur=thisWeek;
 // paid marks slots already bought; loose counts bought portions that are not in a slot
 let sel,plan,paid,loose,lock,ate,auto,extra;
-let view='',tab='All',kind='All',sort='',quick=false,query='',shown=48,slot='',dayIx=nowIx,hideGot=false,ahead=2,times=1,draft=null,demo=false;
+let view='',tab='All',kind='All',sort='',quick=false,query='',shown=48,slot='',dayIx=nowIx,hideGot=false,ahead=2,times=1,draft=null;
 const MINE=183,OWN=10000; // recipes from 183 are the personal set; ones written in the app start at 10000
 const fresh=()=>({kcal:0,train:0,prot:0,days:[0,0,0,0,0,0,0],goal:'hold',batch:true,weight:{},own:[],quick:[]});
 const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};plan=o.plan||{};paid=o.paid||{};loose=o.loose||{};lock=o.lock||{};ate=o.ate||{};auto=o.auto||{};extra=o.extra||[]};
 const store=()=>{const o={sel,plan,paid,loose,lock,ate,auto,extra};if([sel,plan,extra].some(x=>Object.keys(x).length))weeks[cur]=o;else delete weeks[cur]};
-function save(){store();if(demo)return;push();
+function save(){store();push();
  try{localStorage.setItem('meals',JSON.stringify({weeks,cup,shop}));localStorage.setItem('keep',JSON.stringify(keep));localStorage.setItem('profile',JSON.stringify(P))}
  catch(e){if(!synced)say('Could not save. Browser storage may be full or blocked.',false)}}
 const obj=x=>x&&typeof x=='object'&&!Array.isArray(x)?x:{},num=x=>Math.max(0,+x||0);
@@ -395,7 +375,7 @@ function readSaved(){const get=k=>{try{return JSON.parse(localStorage.getItem(k)
 /* ---------- sync between devices ---------- */
 // On the private Claude page, data also goes to that page's database, one document per week plus four others,
 // so an edit on one device appears on the others. Elsewhere it stays in this browser.
-let col=null,boot={},remote={},synced=false,dirty=new Set(),flying=false,flushT,stash=null,syncMsg='Saved in this browser only';
+let col=null,boot={},remote={},synced=false,dirty=new Set(),flying=false,flushT,syncMsg='Saved in this browser only';
 const docs=()=>{store();const m={cup:JSON.stringify(cup),shop:JSON.stringify(shop),keep:JSON.stringify(keep),profile:JSON.stringify(P)};for(const w in weeks)m['week-'+w]=JSON.stringify(weeks[w]);return m};
 function fromDocs(m){const p=k=>{try{return JSON.parse(m[k])}catch(e){return null}},w={};for(const k in m)if(k.startsWith('week-')&&p(k))w[k.slice(5)]=p(k);return{weeks:w,cup:p('cup'),shop:p('shop'),keep:p('keep'),P:p('profile')}}
 function setSync(t){syncMsg=t;document.querySelectorAll('[data-sync]').forEach(e=>e.textContent=t)}
@@ -405,7 +385,7 @@ function push(){
  if(dirty.size){setSync('Saving…');clearTimeout(flushT);flushT=setTimeout(flush,400)}
 }
 async function flush(){
- if(flying||demo)return;flying=true;
+ if(flying)return;flying=true;
  try{
   while(dirty.size){const k=dirty.values().next().value,json=docs()[k]??'null';remote[k]=json;await col.doc(k).set({json});if((docs()[k]??'null')===json)dirty.delete(k)}
   setSync('Synced');
@@ -415,23 +395,22 @@ async function flush(){
 function receive(s){
  if(s.metadata?.fromCache)return;
  const m={};s.docs.forEach(d=>{const j=d.data()?.json;if(typeof j=='string')m[d.id]=j});
- const first=!synced,mineNow=demo?stash:docs();synced=true;
+ const first=!synced,mineNow=docs();synced=true;
  const changed=Object.keys(m).filter(k=>m[k]!==remote[k]&&!dirty.has(k));
  changed.forEach(k=>remote[k]=m[k]);
- if(first&&!Object.keys(m).length){setSync('Synced');if(!demo)push();return}
+ if(first&&!Object.keys(m).length){setSync('Synced');push();return}
  if(!dirty.size)setSync('Synced');
  if(!changed.length)return;
  // the first answer replaces this browser's copy, except for edits made while waiting for it; later ones only touch what changed
- const edits=first&&!demo?Object.fromEntries(Object.entries(mineNow).filter(([k,j])=>j!==boot[k])):{};for(const k in edits)dirty.add(k);
+ const edits=first?Object.fromEntries(Object.entries(mineNow).filter(([k,j])=>j!==boot[k])):{};for(const k in edits)dirty.add(k);
  const next=first?{...m,...edits}:{...mineNow,...Object.fromEntries(changed.map(k=>[k,m[k]]))};
- if(demo&&!first){stash=next;return}
- const keepCur=cur,was=demo;demo=false;stash=null;open(fromDocs(next));if(!was&&!first)load(keepCur);if(was)go(NAV[document.documentElement.dataset.ui][0][0]);
+ const week=cur;open(fromDocs(next));load(week);
  redraw();if(dirty.size)push();
 }
 // waits until you stop typing before redrawing with changes from another device
 function redraw(){const f=document.activeElement;if(f&&f.closest?.('#v')&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.type!='checkbox')f.addEventListener('blur',()=>setTimeout(render),{once:true});else render()}
 async function connect(){
- if(!window.claude?.use)return;setSync('Connecting…');boot=demo?{}:docs();
+ if(!window.claude?.use)return;setSync('Connecting…');boot=docs();
  try{
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=user&&await user.id();
   if(!db||!id)return setSync('Sync unavailable. Saved in this browser only.');
@@ -602,13 +581,11 @@ const planTools=()=>cur<thisWeek?'':`<div class="row"><button class="primary" da
 /* ---------- screens ---------- */
 const V={};
 V.plan=()=>{
- notes=schedule().note;const left=waiting(),ui=document.documentElement.dataset.ui;
+ notes=schedule().note;const left=waiting();
  const tray=left.length?`<div class="tray"><b>Still to plan</b>${left.map(i=>`<span draggable="true" data-tray="${i}">${R[i].n} × ${sel[i]-used(i)}</span>`).join('')}<button data-trim>Remove these</button></div>`:'';
  const reroll=a=>addDays(cur,a)>=today?`<button data-reroll="${a}" aria-label="Replan ${D[a]}">Replan day</button>`:'';
  const head='<h2>Week plan</h2>'+weekbar()+nudge()+planTools();
- const how=`<p>Tap a slot to choose, swap or lock a meal.${ui=='b'?' Drag meals between days.':''} Locked, bought and eaten meals stay when you replan.</p>`;
- if(ui=='b')return head+tray+how+`<div class="board">${D.map((_,a)=>`<section class="card${dayCls(a)}"><div class="dayhead"><h3>${dayName(a)}</h3>${dayTag(a)}</div>${sums(a)}${S.map((_,j)=>cell(a,j)).join('')}${reroll(a)}</section>`).join('')}</div>`;
- if(ui=='c')return head+tray+how+strip()+`<section class="single"><div class="dayhead"><h3>${dayName(dayIx)}</h3>${dayTag(dayIx)}</div>${sums(dayIx)}<div class="slots">${S.map((_,j)=>cell(dayIx,j)).join('')}</div><div class="row">${reroll(dayIx)}</div></section>`;
+ const how=`<p>Tap a slot to choose, swap or lock a meal. On a computer you can also drag meals between days. Locked, bought and eaten meals stay when you replan.</p>`;
  return head+tray+how+`<div class="agenda">${D.map((_,a)=>`<section class="card${dayCls(a)}"><div class="dayhead"><h3>${dayName(a)}</h3>${dayTag(a)}${reroll(a)}${sums(a)}</div><div class="slots">${S.map((_,j)=>cell(a,j)).join('')}</div></section>`).join('')}</div>`;
 };
 const strip=()=>`<div class="strip" role="group" aria-label="Day">${D.map((d,a)=>{const n=S.filter((_,j)=>plan[a+'-'+j]!=null).length;return`<button data-day="${a}" aria-pressed="${a==dayIx}" aria-label="${dayName(a)}, ${n} meals planned">${d}<small>${+addDays(cur,a).slice(8)}</small></button>`}).join('')}</div>`;
@@ -681,7 +658,7 @@ V.me=()=>`<h2>Targets and weight</h2>
  <section class="card"><h3>Weight</h3>${weigh()}<p>${trend()}</p>${chart()}</section>
  <section class="card"><h3>Sync and backup</h3><p data-sync>${syncMsg}</p><p>A backup holds your plans, cupboard, recipes, targets and weight. Opening one replaces what is here.</p><div class="row">${window.claude?.use?'':'<button data-export>Save backup file</button>'}<button data-copyall>Copy backup</button><label class="chk" for="imp">Open backup file</label><input type="file" id="imp" accept=".json,application/json"></div><form class="in" id="fp"><input class="w" id="pt" placeholder="Or paste a copied backup" aria-label="Paste a copied backup" required><button>Open</button></form></section>
  <details><summary>About portions and figures</summary><p>Figures are per portion and estimated. * marks a pack size I have assumed. Brand names come from Lidl listings and ranges vary by store. 82 of the old dinners are Lidl versions of ideas from <a href="https://www.bbcgoodfood.com/recipes/collection/high-protein-dinner-recipes">BBC Good Food’s high-protein dinners</a>.</p></details>`;
-V.more=()=>`<h2>More</h2><div class="card"><ul class="plain">${NAV[document.documentElement.dataset.ui].filter(x=>x[2]).map(([v,t])=>`<li><button class="link" data-view="${v}" style="width:100%;padding:8px 0">${t}</button></li>`).join('')}</ul></div>`;
+V.more=()=>`<h2>More</h2><div class="card"><ul class="plain">${NAV.filter(x=>x[2]).map(([v,t])=>`<li><button class="link" data-view="${v}" style="width:100%;padding:8px 0">${t}</button></li>`).join('')}</ul></div>`;
 
 /* ---------- dialogs ---------- */
 function recipe(i,n){
@@ -720,9 +697,7 @@ function beep(){try{for(let n=0;n<4;n++){const o=audio.createOscillator(),g=audi
 /* ---------- navigation ---------- */
 const IC={today:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',meals:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-4 10h4"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',prep:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cup:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18M9 11v2M15 11v2"/>',me:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'};
 // view, label, 1 = tucked under More on a phone
-const NAV={a:[['today','Today'],['plan','Week plan'],['list','Shopping'],['meals','Meals'],['prep','Prep',1],['cup','Cupboard',1],['me','Targets',1]],
- b:[['plan','Week plan'],['meals','Meals'],['list','Shopping'],['prep','Prep'],['today','Today',1],['cup','Cupboard',1],['me','Targets',1]],
- c:[['meals','1 Choose'],['plan','2 Plan'],['list','3 Shop'],['prep','4 Cook'],['today','5 Eat'],['cup','Cupboard',1],['me','Targets',1]]};
+const NAV=[['today','Today'],['plan','Week plan'],['list','Shopping'],['meals','Meals'],['prep','Prep',1],['cup','Cupboard',1],['me','Targets',1]];
 function go(v){
  // Today is always this week; planning and shopping pick up at the first week not shopped yet
  store();if(v=='today'&&cur!=thisWeek)load(thisWeek);
@@ -732,12 +707,11 @@ function go(v){
  view=v;scrollTo(0,0);
 }
 function render(){
- const ui=document.documentElement.dataset.ui,nav=NAV[ui],f=document.activeElement,key=f&&[...f.attributes].find(a=>a.name.startsWith('data-'));
+ const f=document.activeElement,key=f&&[...f.attributes].find(a=>a.name.startsWith('data-'));
  const n=trip().l.reduce((a,x)=>a+x.n,0);let first=true;
- $('nav').innerHTML='<h1>Meal planner</h1>'+nav.map(([v,t,s])=>{const c=s?`s2${first?' first':''}`:'';if(s)first=false;return`<button data-view="${v}" class="${c}"${v==view?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[v]}</svg>${t}${v=='list'&&n?`<em aria-label="${n} portions to buy">${n}</em>`:''}</button>`}).join('')+`<button data-view="more" class="more"${view=='more'||nav.some(x=>x[2]&&x[0]==view)?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC.more}</svg>More</button>`;
+ $('nav').innerHTML='<h1>Meal planner</h1>'+NAV.map(([v,t,s])=>{const c=s?`s2${first?' first':''}`:'';if(s)first=false;return`<button data-view="${v}" class="${c}"${v==view?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[v]}</svg>${t}${v=='list'&&n?`<em aria-label="${n} portions to buy">${n}</em>`:''}</button>`}).join('')+`<button data-view="more" class="more"${view=='more'||NAV.some(x=>x[2]&&x[0]==view)?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC.more}</svg>More</button>`;
  $('v').innerHTML=V[view]();
- const at=nav.findIndex(x=>x[0]==view),nx=at>=0&&at<4&&ui=='c'?nav[at+1]:null;$('next').innerHTML=nx?`<button class="primary" data-view="${nx[0]}">Next: ${nx[1].slice(2)}</button>`:'';
- drawBar();if(key&&!f.isConnected)document.querySelector(`[${key.name}="${CSS.escape(key.value)}"]`)?.focus({preventScroll:true});
+ if(key&&!f.isConnected)document.querySelector(`[${key.name}="${CSS.escape(key.value)}"]`)?.focus({preventScroll:true});
  awake();
 }
 // keeps the phone screen on while shopping
@@ -785,8 +759,6 @@ document.addEventListener('click',e=>{
  if(d.own){const o=R[d.own]?.src;draft=o?structuredClone(o):{n:'',t:'Dinner',ing:[],h:''};return editor()}
  if('ingadd'in d){const q=I[$('ok').value].a=='S'?1:+$('oq').value;if(!(q>0))return $('oq').focus();keepDraft();draft.ing.push([$('ok').value,q]);return editor()}
  if(d.ingrm){keepDraft();draft.ing.splice(+d.ingrm,1);return editor()}
- if(d.ui){document.documentElement.dataset.ui=d.ui;try{localStorage.setItem('ui',d.ui)}catch(e){}go(NAV[d.ui][0][0]);return render()}
- if('demo'in d){if(!demo)stash=docs();demo=!demo;start();return render()}
  const acts=Object.keys(d).filter(k=>A[k]);if(!acts.length&&!('shut'in d))return;
  before=snapshot();
  const from0=inBox&&slot;
@@ -830,20 +802,6 @@ document.addEventListener('drop',e=>{const t=e.target.closest?.('[data-slot]');i
  else{if(plan[to]!=null)unslot(to);place(to,drag.i)}
  drag=null;save();say('Meal moved.');render()});
 
-/* ---------- comparison bar (removed once a version is chosen) ---------- */
-function drawBar(){const ui=document.documentElement.dataset.ui;$('vbar').innerHTML=`<span>Compare versions</span>${[['a','A: Today first'],['b','B: Week board'],['c','C: Step by step']].map(([v,t])=>`<button data-ui="${v}" aria-pressed="${v==ui}">${t}</button>`).join('')}<button data-demo aria-pressed="${demo}">Sample data</button><span>${demo?'Nothing here is saved.':'Your own data.'} <span data-sync>${syncMsg}</span></span>`}
-function sample(){
- open({P:{kcal:2400,train:2700,prot:160,days:[0,1,1,1,0,1,0],goal:'lose'},cup:{ric:900,sus:500,soy:120,may:400,sri:300,hon:250,oil:600,spc:1,swc:260}});
- for(let n=0;n<28;n++)if(n%6!=4)P.weight[addDays(today,-n)]=r2(80+n*.07+Math.sin(n*2.3)*.5);
- for(let a=0;a<7;a++)fillDay(a);
- for(const k in plan)if(pair(k)[0]<nowIx||pair(k)[0]==nowIx&&pair(k)[1]==0)ate[k]=1;
- extra.push({d:nowIx,n:'Latte',c:125,p:7});store();
-}
-function start(){if(demo)sample();else if(stash){open(fromDocs(stash));stash=null}else readSaved();timers=[];go(NAV[document.documentElement.dataset.ui][0][0])}
-try{const ui=localStorage.getItem('ui');if(NAV[ui])document.documentElement.dataset.ui=ui}catch(e){}
-// starts with sample data only when there is nothing saved yet
-readSaved();if(!Object.keys(weeks).length){stash=docs();demo=true}
-if(demo)start();else go(NAV[document.documentElement.dataset.ui][0][0]);
-render();connect();
+readSaved();go('today');render();connect();
 if(!window.claude&&'serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
