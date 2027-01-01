@@ -5,7 +5,17 @@ self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET') return;
+  // typefaces do not change, so the saved copy is always good
+  if (/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const saved = await cache.match(e.request);
+    if (saved) return saved;
+    const r = await fetch(e.request);
+    if (r.ok) cache.put(e.request, r.clone());
+    return r;
+  })());
+  if (url.origin !== location.origin) return;
   const key = e.request.mode === 'navigate' ? './' : e.request;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
