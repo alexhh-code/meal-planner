@@ -590,7 +590,8 @@ const weekTot=()=>{store();asOf=cur>today?cur:today;const t={};for(const x of pe
 // An average 250 g raw leg gives about MEAT grams of cooked meat and skin.
 // Resized portions stay in amounts you can buy and serve: whole tins of tuna, whole eggs, slices and legs, quarters of an onion, the nearest 5 g of the rest.
 const MEAT=145,STEP={tun:PK.tun[0]};'leg egg brd wrp muf bun bgl pit nan pbr ban app orn gar'.split(' ').forEach(k=>STEP[k]=1);
-const qty=(k,q,n)=>{if(Number.isInteger(n))return q*n;const s=Math.min(q,STEP[k]||(I[k].u?5:.25));return Math.max(1,Math.round(q*n/s))*s};
+// Tuna stops at two tins a meal, unless the recipe itself has more.
+const qty=(k,q,n)=>{const s=Math.min(q,STEP[k]||(I[k].u?5:.25)),x=Number.isInteger(n)?q*n:Math.max(1,Math.round(q*n/s))*s;return k=='tun'?Math.min(x,Math.max(q,2*STEP.tun)):x};
 // n is one portion size, or several joined by commas for a batch, so a batch adds up to what was bought
 const batchQty=(k,q,n)=>String(n).split(',').reduce((t,z)=>t+qty(k,q,+z),0);
 const addTo=(t,i,n=1,z=1)=>{for(const[k,q]of R[i].ing)t[k]=r2((t[k]||0)+qty(k,q,z)*n);return t};
@@ -1147,7 +1148,7 @@ document.addEventListener('click',e=>{
  if('undolast'in d){const s=JSON.parse(undoTo),v=view;open(s);load(s.cur);view=v;$('toast').hidden=true;save();return render()}
  if(d.timer){audio=audio||new(window.AudioContext||window.webkitAudioContext)();timers.push({end:Date.now()+d.timer*60000,label:d.label});tick=tick||setInterval(drawTimers,500);return drawTimers()}
  if(d.timerrm){timers.splice(+d.timerrm,1);return drawTimers()}
- if(d.re)return recipe(d.re,+d.times);
+ if(d.re)return recipe(d.re,Array(+d.times).fill(1).join());
  if(d.open)return recipe(d.open,d.times||1);
  if(d.slot)return slotBox(d.slot);
  if(d.own){const o=R[d.own]?.src;draft=o?structuredClone(o):{n:'',t:'Dinner',ing:[],h:''};return editor()}
