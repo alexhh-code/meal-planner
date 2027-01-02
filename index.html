@@ -351,7 +351,7 @@ Smoked salmon and eggs on toast|Breakfast|sms 100,egg 3,brd 2|Toast the bread. P
 Bacon, egg and cheese muffins|Breakfast|muf 2,egg 3,mlk 20,but 10,bac 35,chd 46,ket 20|Grill the bacon. Whisk the eggs with milk and scramble in the butter for 3 minutes. Fill the toasted muffins with egg, bacon, cheese and ketchup.
 Apple bircher oats|Breakfast|oat 40,yog 100,mlk 80,app 1|Grate the apple and mix with oats, yoghurt and milk. Chill overnight.
 Sriracha chicken rolls|Lunch|bun 2,wtc 80,may 17,sri 10,sld 50|Fill the rolls with chicken, mayo, sriracha and leaves.
-Spicy tuna rice bowl|Lunch|sus 140,tun 200,may 37,sri 10,soy 15,cuc 110|Cook the rice for 15 minutes and let it cool. Mix the tuna, mayo and sriracha. Serve with cucumber and soy sauce.
+Spicy tuna rice bowl|Lunch|sus 140,tun 204,may 37,sri 10,soy 15,cuc 110|Cook the rice for 15 minutes and let it cool. Mix the tuna, mayo and sriracha. Serve with cucumber and soy sauce.
 Smoked salmon sushi bowl|Lunch|sus 105,sms 100,avo 0.5,cuc 170,may 20,sri 20,soy 15|Cook the rice for 15 minutes and let it cool. Top with salmon, avocado and cucumber. Drizzle with mayo, sriracha and soy sauce.
 Honey five spice pork and rice|Dinner|pmn 250,sus 140,hon 14,cuc 150,gar 1,gin 6,spc 1,soy 9,oil 7|Cook the rice for 15 minutes. Brown the pork in the oil for 8 minutes. Add garlic, ginger, five spice, chilli flakes, honey and soy and fry for 2 minutes. Serve with rice and cucumber.
 Shawarma chicken legs, salad and fries|Dinner|leg 1,oil 4,spc 1,fry 225,pep 0.5,cuc 70,chk 60,swc 35|Coat the chicken in oil and shawarma seasoning. Roast at 200C for 45 minutes. Cook the fries for 20 minutes. Chop the pepper and cucumber and toss with chickpeas and sweetcorn.
@@ -446,7 +446,7 @@ let weeks={},cup={},keep={},P={},shop={},cur=thisWeek;
 // spent is what the shops finished for that week came to
 // por is the portion size in a slot when it is not 1; meat is the cooked weight off the bone, once weighed; skip is 1 for a slot left out on that day, or 0 for one added back
 let sel,plan,paid,loose,lock,ate,auto,extra,spent,por,skip,meat;
-let view='',tab='All',kind='All',sort='',quick=false,query='',shown=48,slot='',dayIx=nowIx,hideGot=false,early=false,ahead=2,times=1,draft=null;
+let view='',tab='All',kind='All',sort='',quick=false,query='',shown=48,slot='',dayIx=nowIx,hideGot=false,early=false,ahead=2,draft=null;
 const MINE=183,OWN=10000; // recipes from 183 are the personal set; ones written in the app start at 10000
 const fresh=()=>({kcal:0,train:0,prot:0,budget:0,price:{},off:[0,0,0,0,0],dl:false,days:[0,0,0,0,0,0,0],goal:'hold',batch:true,weight:{},own:[],quick:[]});
 const load=w=>{cur=w;const o=weeks[w]||{};sel=o.sel||{};plan=o.plan||{};paid=o.paid||{};loose=o.loose||{};lock=o.lock||{};ate=o.ate||{};auto=o.auto||{};extra=o.extra||[];spent=o.spent||0;por=o.por||{};skip=o.skip||{};meat=o.meat||{}};
@@ -587,9 +587,12 @@ const FINISH=new Set('pbr kid chk bkb tom psa coc pes blk can mxb pin'.split(' '
 const leftover=tot=>{let s=0;for(const k in tot)if(PK[k]){const n=needed(k,tot[k]);s+=((n?packs(k,n):0)-tot[k]/PK[k][0])*price(k)*(FINISH.has(k)||'VMFB'.includes(I[k].a)?1:.1)}return s};
 // what the open week still needs buying, by ingredient
 const weekTot=()=>{store();asOf=cur>today?cur:today;const t={};for(const x of pending())if(x.w==cur)addTo(t,x.i,x.n,x.z||1);return t};
-// An average 250 g raw leg gives about MEAT grams of cooked meat and skin. Legs stay whole when a portion changes size.
-// shortcut: a cook-ahead batch rounds its legs as one lot, so it can differ by one from the shopping list; sum the days if that matters
-const MEAT=145,qty=(k,q,n)=>k=='leg'&&n?Math.sign(n)*Math.max(1,Math.round(q*Math.abs(n))):q*n;
+// An average 250 g raw leg gives about MEAT grams of cooked meat and skin.
+// Resized portions stay in amounts you can buy and serve: whole tins of tuna, whole eggs, slices and legs, quarters of an onion, the nearest 5 g of the rest.
+const MEAT=145,STEP={tun:PK.tun[0]};'leg egg brd wrp muf bun bgl pit nan pbr ban app orn gar'.split(' ').forEach(k=>STEP[k]=1);
+const qty=(k,q,n)=>{if(Number.isInteger(n))return q*n;const s=Math.min(q,STEP[k]||(I[k].u?5:.25));return Math.max(1,Math.round(q*n/s))*s};
+// n is one portion size, or several joined by commas for a batch, so a batch adds up to what was bought
+const batchQty=(k,q,n)=>String(n).split(',').reduce((t,z)=>t+qty(k,q,+z),0);
 const addTo=(t,i,n=1,z=1)=>{for(const[k,q]of R[i].ing)t[k]=r2((t[k]||0)+qty(k,q,z)*n);return t};
 // finishing a shop uses up cupboard stock, puts what is spare from each pack back in and dates fresh food
 // shortcut: one date for each food, so a new pack's date replaces an older one's; store packs separately if that matters
@@ -611,7 +614,7 @@ function reopen(){const{m,d}=shop.last;for(const k in d)if(Object.hasOwn(I,k)){s
 // drop one portion that is not in a slot; if it was bought, its food stays in the cupboard
 function drop(i){if(!sel[i])return;if(!--sel[i])delete sel[i];
  if((loose[i]||0)>(sel[i]||0)-used(i)){if(!--loose[i])delete loose[i];R[i].ing.forEach(([k,q])=>{if(I[k].a!='S')setCup(k,(cup[k]||0)+ +q)})}}
-const addOne=i=>{sel[i]=(sel[i]||0)+1};const amt=(k,q)=>I[k].a=='S'?'':r2(q)+(I[k].u?' '+I[k].u:'');
+const addOne=i=>{sel[i]=(sel[i]||0)+1};const amt=(k,q)=>{const n=k=='tun'?q/STEP.tun:0;return I[k].a=='S'?'':n&&Number.isInteger(n)?`${n} tin${n>1?'s':''} (${q} g)`:r2(q)+(I[k].u?' '+I[k].u:'')};
 const used=i=>count(plan,i);
 // shortcut: a bought meal taken out of its slot counts as one portion whatever its size, store sizes in loose if that matters
 const unslot=k=>{if(paid[k])loose[plan[k]]=(loose[plan[k]]||0)+1;for(const o of[plan,paid,lock,ate,auto,por,meat])delete o[k]};
@@ -661,7 +664,7 @@ function schedule(){
  for(const{r,s,on,ms}of batches(meals.filter(m=>m.a>=now&&!ate[m.key]&&!left.has(m.key)),now)){
   const old=ms.some(m=>paid[m.key])?r.ing.filter(([k])=>isFresh(k)&&dates()[k]<addDays(cur,s)).map(([k])=>I[k].n):[];
   if(on&&ms.length==1)(onDay[s]=onDay[s]||[]).push(ms[0]);
-  else{const g=Object.assign(ms.map(m=>m.a),{n:ms.reduce((t,m)=>t+m.z,0)});(sessions[s]=sessions[s]||{})[r.i]=g}
+  else{const g=Object.assign(ms.map(m=>m.a),{n:ms.reduce((t,m)=>t+m.z,0),z:ms.map(m=>m.z).join()});(sessions[s]=sessions[s]||{})[r.i]=g}
   ms.forEach((m,n)=>note[m.key]=(on?ms.length==1?clock(mins(r)):n?`From ${D[s]}’s batch`:`Cook for ${ms.length} meals`:`Cook ${s<0?'Sunday before':D[s]}`)+(old.length?`<br>Freeze until then: ${old.join(', ')}`:''));
  }
  return{now,sessions,onDay,note};
@@ -681,7 +684,7 @@ const nearby=()=>new Set([-7,7].flatMap(n=>Object.values(weeks[addDays(cur,n)]?.
 /* ---------- targets and planning ---------- */
 const target=a=>P.days[a]&&P.train?P.train:P.kcal;
 const hasLeg=r=>r.ing.some(x=>x[0]=='leg');
-const sized=(r,z,g)=>{if(!r)return r;if(!hasLeg(r))return{...r,c:Math.round(r.c*z),p:Math.round(r.p*z),z};
+const sized=(r,z,g)=>{if(!r)return r;if(z==1&&!g)return{...r,z};
  const sum=f=>Math.round(r.ing.reduce((s,[k,q])=>s+I[k][f]*(k=='leg'&&g?g/MEAT:qty(k,q,z))/(I[k].u?100:1),0));return{...r,c:sum('c'),p:sum('p'),z}};
 const inSlot=k=>sized(R[plan[k]],por[k]||1,meat[k]);
 const named=r=>r.n+(r.z!=1?' ×\u00a0'+r.z:'');
@@ -920,7 +923,7 @@ V.today=()=>{
  return`${strip()}${nudge()}<div class="lead">${hero}<div class="intake">${big('c',e.c,T,'')}${big('p',e.p,P.prot,' g')}${key4()}</div></div>
  ${slots.length?`<section class="gap"><h3>${a==nowIx?'Today’s meals':dayName(a)}</h3><div class="meals4">${slots.map(({s,j,k,r})=>`<div class="eat"><input type="checkbox" id="e${j}" data-ate="${k}" aria-label="${s} eaten: ${r.n}"${ate[k]?' checked':''}><button class="link" data-open="${r.i}" data-times="${r.z}">${tile(r)}${named(r)}</button><small>${s}, ${r.c}&nbsp;kcal, ${r.p}&nbsp;g${notes[k]&&!ate[k]?`<br>${notes[k]}`:''}</small>${hasLeg(r)?`<button class="plain" data-weigh="${k}">Weigh meat</button>`:''}</div>`).join('')}</div></section>`:''}
  <div class="three gap"><section><h3>Add anything else</h3><div class="chips">${pre.map((x,n)=>`<button data-pre="${n}">${esc(x.n)}</button>`).join('')}</div><form class="in" id="fx"><input class="w" id="xn" placeholder="Food or drink" aria-label="Food or drink" required maxlength="60"><input class="n" id="xc" type="number" min="0" placeholder="kcal" aria-label="Calories" required><input class="n" id="xp" type="number" min="0" placeholder="Protein" aria-label="Protein in grams"><button class="primary">Add</button></form><ul class="list">${ex}</ul></section>
- <section><h3>Cook ahead ${day}</h3>${cook.length?`<ul class="list">${cook.map(([i,ds])=>`<li>${tile(R[i],'t56')}<div><button class="link" data-open="${i}" data-times="${ds.n}">${R[i].n} × ${ds.n}</button><small>For ${ds.map(d=>D[d]).join(', ')}, ${clock(mins(R[i]))}</small></div></li>`).join('')}</ul>`:'<p>Nothing to prepare.</p>'}</section>
+ <section><h3>Cook ahead ${day}</h3>${cook.length?`<ul class="list">${cook.map(([i,ds])=>`<li>${tile(R[i],'t56')}<div><button class="link" data-open="${i}" data-times="${ds.z}">${R[i].n} × ${ds.n}</button><small>For ${ds.map(d=>D[d]).join(', ')}, ${clock(mins(R[i]))}</small></div></li>`).join('')}</ul>`:'<p>Nothing to prepare.</p>'}</section>
  <section><h3>Morning weight</h3>${weigh()}<p>${trend()}</p>${chart()}</section></div>`;
 };
 const weigh=()=>`<form class="in" id="fw"><input class="w" id="wd" type="date" value="${today}" max="${today}" aria-label="Date" required><input class="n" id="wk" type="number" step="0.1" min="30" max="300" placeholder="kg" aria-label="Weight in kg" value="${P.weight[today]||''}" required><button>Save</button></form>`;
@@ -969,8 +972,8 @@ V.prep=()=>{
  for(let a=-1;a<7;a++){
   const batch=Object.entries(sessions[a]||{}).map(([i,days])=>({r:R[i],days})).sort((x,y)=>mins(y.r)-mins(x.r)),f=(onDay[a]||[]).slice().sort((x,y)=>x.j-y.j);
   if(!batch.length&&!f.length)continue;
-  const chop={};batch.forEach(({r,days})=>r.ing.forEach(([k,q])=>{if(I[k].a=='V')chop[k]=r2((chop[k]||0)+q*days.n)}));
-  out.push(`<div class="line"><div class="num">${a<0?'Sunday before':now>=0&&a==now?'Today':dayName(a)}</div><div>${batch.length?`<h3>Batch cook</h3>${batch.length>1?`<p>Start ${batch[0].r.n} first and make the rest while it cooks.</p>`:''}<ul class="list">${batch.map(({r,days})=>`<li>${tile(r,'t72')}<div><button class="link" data-open="${r.i}" data-times="${days.n}">${r.n} × ${days.n}</button><small>For ${days.map(d=>D[d]).join(', ')}: ${K[r.n]?K[r.n][1]:r.ing.some(([k])=>k=='ric'||k=='sus')?'cook the main part, make the rice fresh':'cook, cool and chill'}</small></div><b>${clock(mins(r))}</b></li>`).join('')}</ul>${Object.keys(chop).length?`<p>Prep the veg together: ${Object.entries(chop).map(([k,q])=>`${I[k].n.toLowerCase()} ${amt(k,q)}`).join(', ')}.</p>`:''}`:''}${f.length?`<h3>Make and eat</h3><ul class="list">${f.map(({r,j,z})=>`<li>${tile(r,'t56')}<div><button class="link" data-open="${r.i}" data-times="${z}">${named({...r,z})}</button><small>${S[j]}${/slow cooker/i.test(r.n)?', start in the morning':''}</small></div><b>${clock(mins(r))}</b></li>`).join('')}</ul>`:''}</div></div>`);
+  const chop={};batch.forEach(({r,days})=>r.ing.forEach(([k,q])=>{if(I[k].a=='V')chop[k]=r2((chop[k]||0)+batchQty(k,q,days.z))}));
+  out.push(`<div class="line"><div class="num">${a<0?'Sunday before':now>=0&&a==now?'Today':dayName(a)}</div><div>${batch.length?`<h3>Batch cook</h3>${batch.length>1?`<p>Start ${batch[0].r.n} first and make the rest while it cooks.</p>`:''}<ul class="list">${batch.map(({r,days})=>`<li>${tile(r,'t72')}<div><button class="link" data-open="${r.i}" data-times="${days.z}">${r.n} × ${days.n}</button><small>For ${days.map(d=>D[d]).join(', ')}: ${K[r.n]?K[r.n][1]:r.ing.some(([k])=>k=='ric'||k=='sus')?'cook the main part, make the rice fresh':'cook, cool and chill'}</small></div><b>${clock(mins(r))}</b></li>`).join('')}</ul>${Object.keys(chop).length?`<p>Prep the veg together: ${Object.entries(chop).map(([k,q])=>`${I[k].n.toLowerCase()} ${amt(k,q)}`).join(', ')}.</p>`:''}`:''}${f.length?`<h3>Make and eat</h3><ul class="list">${f.map(({r,j,z})=>`<li>${tile(r,'t56')}<div><button class="link" data-open="${r.i}" data-times="${z}">${named({...r,z})}</button><small>${S[j]}${/slow cooker/i.test(r.n)?', start in the morning':''}</small></div><b>${clock(mins(r))}</b></li>`).join('')}</ul>`:''}</div></div>`);
  }
  return`<div class="top">${weekbar()}<p>Times are rough, read from each method. Chill cooked food within 1 to 2 hours and eat it within 48 hours, or 24 hours for rice. Freeze anything you want to keep longer.</p></div>${out.join('')||'<div class="note">Plan some meals and your prep schedule appears here. <button data-view="plan">Open week plan</button></div>'}`;
 };
@@ -1031,10 +1034,10 @@ const backup=()=>{store();return JSON.stringify({app:'meal-planner',weeks,cup,sh
 V.more=()=>`<div class="top"><h2>More</h2></div><ul class="list">${NAV.filter(x=>x[2]).map(([v,t])=>`<li><button class="link" data-view="${v}" style="width:100%;padding:12px 0;justify-content:space-between;font-size:1.1rem">${t}${ic('right')}</button></li>`).join('')}</ul>`;
 
 /* ---------- dialogs ---------- */
-function recipe(i,n){
- const r=R[i];times=n;
+function recipe(i,zs){
+ const r=R[i],all=String(zs).split(',').map(z=>sized(r,+z)),sum=f=>all.reduce((t,x)=>t+x[f],0),n=sum('z');
  const steps=r.h.split(/\. |\n/).filter(x=>x.trim()).map(x=>{const m=x.match(/(\d+)(?:\D(\d+))? minute/);return`<li>${x.replace(/\.$/,'')}.${m?`<button data-timer="${m[1]}" data-label="${r.n}">Start ${m[1]} min timer</button>`:''}</li>`}).join('');
- $('d').innerHTML=`<div class="recipe"><div class="cover" style="--f:var(--${r.t})"><h2>${r.n}</h2>${plate(r)}<dl><div><dt>Calories</dt><dd>${fmt(r.c)}</dd></div><div><dt>Protein</dt><dd>${r.p} g</dd></div><div><dt>Time</dt><dd>${clock(mins(r))}</dd></div></dl></div><div><div class="row" style="margin:0 0 20px"><button class="primary" data-add="${i}" data-shut>Add to my meals</button>${r.src?`<button data-own="${i}">Edit</button>`:''}<button class="ico" style="margin-left:auto" data-shut aria-label="Close">${ic('x')}</button></div><div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">Ingredients</h3><span class="step"><button data-times="${Math.ceil(n)-1}" data-re="${i}"${n<=1?' disabled':''} aria-label="Fewer portions">${ic('minus')}</button>${n} portion${n>1?'s':''}<button data-times="${Math.floor(n)+1}" data-re="${i}" aria-label="More portions">${ic('plus')}</button></span></div><ul class="list">${r.ing.map(([k,q])=>`<li><span>${I[k].n}</span><b>${amt(k,qty(k,q,n))}</b></li>`).join('')}</ul>${hasLeg(r)?`<p>Legs vary in size. Calories assume ${MEAT} g of cooked meat and skin from each one. To correct a meal, pull the meat off the bone, weigh it, then open that meal in the week plan and enter the weight.</p>`:''}<h3>Method</h3><ol>${steps||'<li>No method written.</li>'}</ol></div></div>`;
+ $('d').innerHTML=`<div class="recipe"><div class="cover" style="--f:var(--${r.t})"><h2>${r.n}</h2>${plate(r)}<dl><div><dt>${n==1?'Calories':'Total calories'}</dt><dd>${fmt(sum('c'))}</dd></div><div><dt>${n==1?'Protein':'Total protein'}</dt><dd>${sum('p')} g</dd></div><div><dt>Time</dt><dd>${clock(mins(r))}</dd></div></dl></div><div><div class="row" style="margin:0 0 20px"><button class="primary" data-add="${i}" data-shut>Add to my meals</button>${r.src?`<button data-own="${i}">Edit</button>`:''}<button class="ico" style="margin-left:auto" data-shut aria-label="Close">${ic('x')}</button></div><div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">Ingredients</h3><span class="step"><button data-times="${Math.ceil(n)-1}" data-re="${i}"${n<=1?' disabled':''} aria-label="Fewer portions">${ic('minus')}</button>${n} portion${n>1?'s':''}<button data-times="${Math.floor(n)+1}" data-re="${i}" aria-label="More portions">${ic('plus')}</button></span></div><ul class="list">${r.ing.map(([k,q])=>`<li><span>${I[k].n}</span><b>${amt(k,batchQty(k,q,zs))}</b></li>`).join('')}</ul>${hasLeg(r)?`<p>Legs vary in size. Calories assume ${MEAT} g of cooked meat and skin from each one. To correct a meal, pull the meat off the bone, weigh it, then open that meal in the week plan and enter the weight.</p>`:''}<h3>Method</h3><ol>${steps||'<li>No method written.</li>'}</ol></div></div>`;
  if(!$('d').open)$('d').showModal();$('d').scrollTop=0;
 }
 function slotBox(key){
@@ -1145,7 +1148,7 @@ document.addEventListener('click',e=>{
  if(d.timer){audio=audio||new(window.AudioContext||window.webkitAudioContext)();timers.push({end:Date.now()+d.timer*60000,label:d.label});tick=tick||setInterval(drawTimers,500);return drawTimers()}
  if(d.timerrm){timers.splice(+d.timerrm,1);return drawTimers()}
  if(d.re)return recipe(d.re,+d.times);
- if(d.open)return recipe(d.open,+d.times||1);
+ if(d.open)return recipe(d.open,d.times||1);
  if(d.slot)return slotBox(d.slot);
  if(d.own){const o=R[d.own]?.src;draft=o?structuredClone(o):{n:'',t:'Dinner',ing:[],h:''};return editor()}
  if('ingadd'in d){const q=I[$('ok').value].a=='S'?1:+$('oq').value;if(!(q>0))return $('oq').focus();keepDraft();draft.ing.push([$('ok').value,q]);return editor()}
